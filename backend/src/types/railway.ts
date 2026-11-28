@@ -67,11 +67,17 @@ export interface StationScheduleStatus {
 export interface LiveTrainStatus {
   trainNumber: string;
   trainName: string;
+  sourceStationCode?: string;
+  sourceStationName?: string;
+  destinationStationCode?: string;
+  destinationStationName?: string;
   currentStationCode: string;
   currentStationName: string;
   nextStationCode?: string;
   nextStationName?: string;
   delayMinutes: number;
+  speedKmph?: number;
+  journeyPercent?: number;
   isRunning: boolean;
   lastUpdated: string;
   statusMessage: string;

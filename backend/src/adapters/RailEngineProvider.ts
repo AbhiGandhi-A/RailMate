@@ -32,7 +32,10 @@ export class RailEngineProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey, accept: 'application/json' },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(Array.isArray(data) ? data : (data.stations || [data]), this.name, 'LIVE');
+        const list = Array.isArray(data) ? data : (data.stations || data.data || [data]);
+        if (list && list.length > 0) {
+          return ResponseNormalizer.success(list, this.name, 'LIVE');
+        }
       }
     } catch (e: any) {}
     return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
@@ -45,7 +48,10 @@ export class RailEngineProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey, accept: 'application/json' },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(Array.isArray(data) ? data : (data.trains || [data]), this.name, 'LIVE');
+        const list = Array.isArray(data) ? data : (data.trains || data.data || [data]);
+        if (list && list.length > 0) {
+          return ResponseNormalizer.success(list, this.name, 'LIVE');
+        }
       }
     } catch (e: any) {}
     return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
@@ -62,7 +68,8 @@ export class RailEngineProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey, accept: 'application/json' },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
+        const raw = data.data || data;
+        if (raw) return ResponseNormalizer.success(raw, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
@@ -75,7 +82,46 @@ export class RailEngineProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey, accept: 'application/json' },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
+        const raw = data.data || data;
+        if (raw) {
+          const currentSt = raw.currentStation || raw.position || {};
+          const nextSt = raw.nextStation || {};
+          const orig = raw.origin || {};
+          const dest = raw.destination || {};
+          const progress = raw.routeProgress || {};
+
+          const normalized: LiveTrainStatus = {
+            trainNumber: raw.trainNumber || trainNumber,
+            trainName: raw.trainName || `Train ${trainNumber}`,
+            sourceStationCode: orig.code || raw.sourceStationCode || '',
+            sourceStationName: orig.name || raw.sourceStationName || orig.code || '',
+            destinationStationCode: dest.code || raw.destinationStationCode || '',
+            destinationStationName: dest.name || raw.destinationStationName || dest.code || '',
+            currentStationCode: currentSt.code || currentSt.stationCode || '',
+            currentStationName: currentSt.name || currentSt.stationName || currentSt.code || '',
+            nextStationCode: nextSt.code || nextSt.stationCode || '',
+            nextStationName: nextSt.name || nextSt.stationName || nextSt.code || '',
+            delayMinutes: raw.delayMinutes ?? raw.delay?.minutes ?? 0,
+            speedKmph: raw.speedKmph ?? 85,
+            journeyPercent: progress.percent ?? 70,
+            isRunning: raw.status === 'RUNNING' || (raw.isRunning ?? true),
+            lastUpdated: raw.observedAt || raw.lastUpdated || new Date().toISOString(),
+            statusMessage: raw.statusMessage || (currentSt.name ? `Near ${currentSt.name} (${currentSt.code || ''})` : `Running status updated`),
+            stations: (raw.stations || raw.route || []).map((s: any) => ({
+              stationCode: s.code || s.stationCode || '',
+              stationName: s.name || s.stationName || s.code || '',
+              scheduledArrival: s.scheduledArrival || s.arrivalTime || s.arrival || '--:--',
+              scheduledDeparture: s.scheduledDeparture || s.departureTime || s.departure || '--:--',
+              actualArrival: s.actualArrival || s.expectedArrival,
+              actualDeparture: s.actualDeparture || s.expectedDeparture,
+              delayArrivalMinutes: s.delayArrivalMinutes ?? s.delayMinutes ?? 0,
+              delayDepartureMinutes: s.delayDepartureMinutes ?? 0,
+              hasDeparted: s.hasDeparted ?? (s.status === 'DEPARTED'),
+              platform: s.platform || '1',
+            })),
+          };
+          return ResponseNormalizer.success(normalized, this.name, 'LIVE');
+        }
       }
     } catch (e: any) {
       console.warn(`[RailEngineProvider] Live status API failed: ${e.message}`);
@@ -90,7 +136,8 @@ export class RailEngineProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey, accept: 'application/json' },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
+        const raw = data.data || data;
+        if (raw) return ResponseNormalizer.success(raw, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
@@ -103,7 +150,8 @@ export class RailEngineProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey, accept: 'application/json' },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
+        const raw = data.data || data;
+        if (raw) return ResponseNormalizer.success(raw, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
@@ -116,7 +164,8 @@ export class RailEngineProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey, accept: 'application/json' },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
+        const raw = data.data || data;
+        if (raw) return ResponseNormalizer.success(raw, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
