@@ -12,19 +12,23 @@ describe('API Quota Manager & Global Usage Protection Tests', () => {
     expect(q.monthlyUsed).toBe(5);
   });
 
-  test('Triggers warning levels at 70%, 85%, 95%, 100%', () => {
+  test('Does NOT automatically block providers when default usage reaches 100%', () => {
     const q = QuotaManager.getQuota('RAILKIT'); // Daily limit: 10
-    QuotaManager.recordUsage('RAILKIT', 7); // 70%
-    expect(QuotaManager.getQuota('RAILKIT').warningLevel).toBe('WARNING_70');
+    QuotaManager.recordUsage('RAILKIT', 15); // Exceeds 100%
 
-    QuotaManager.recordUsage('RAILKIT', 2); // 90%
-    expect(QuotaManager.getQuota('RAILKIT').warningLevel).toBe('REDUCED_85');
+    // By default, automatic percentage blocking is disabled
+    const check = QuotaManager.canUseProvider('RAILKIT');
+    expect(check.allowed).toBe(true);
+  });
 
-    QuotaManager.recordUsage('RAILKIT', 1); // 100%
-    expect(QuotaManager.getQuota('RAILKIT').warningLevel).toBe('DISABLED_100');
+  test('Enforces quota limits only when explicitly enabled by admin', () => {
+    QuotaManager.updateGlobalSettings({ enforceQuotaLimits: true });
+    const q = QuotaManager.getQuota('RAILKIT'); // Daily limit: 10
+    QuotaManager.recordUsage('RAILKIT', 10);
 
     const check = QuotaManager.canUseProvider('RAILKIT');
     expect(check.allowed).toBe(false);
+    expect(check.reason).toContain('daily limit reached');
   });
 
   test('Manual provider disable switch stops provider calls', () => {
@@ -32,6 +36,13 @@ describe('API Quota Manager & Global Usage Protection Tests', () => {
     const check = QuotaManager.canUseProvider('QRAIL');
     expect(check.allowed).toBe(false);
     expect(check.reason).toContain('manually disabled');
+  });
+
+  test('Handles HTTP 429 response safely with temporary cooldown', () => {
+    QuotaManager.handleHttp429('IRCTCDEV', 60000);
+    const check = QuotaManager.canUseProvider('IRCTCDEV');
+    expect(check.allowed).toBe(false);
+    expect(check.reason).toContain('temporarily paused');
   });
 
   test('Global disable switch halts all provider requests', () => {

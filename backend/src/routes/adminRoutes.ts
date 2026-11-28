@@ -149,12 +149,13 @@ router.post('/capabilities/:providerId/:endpoint', (req: Request, res: Response)
 
 // 5. Update Global Settings
 router.post('/settings', (req: Request, res: Response) => {
-  const { globalDailySpendingLimit, globalMonthlySpendingLimit, globalDisableSwitch, cacheTtl } = req.body;
+  const { globalDailySpendingLimit, globalMonthlySpendingLimit, enforceQuotaLimits, globalDisableSwitch, cacheTtl } = req.body;
   const adminUser = (req as any).adminUser?.username || 'admin';
 
   QuotaManager.updateGlobalSettings({
     globalDailySpendingLimit,
     globalMonthlySpendingLimit,
+    enforceQuotaLimits: enforceQuotaLimits !== undefined ? enforceQuotaLimits : QuotaManager.getGlobalSettings().enforceQuotaLimits,
     globalDisableSwitch,
     cacheTtl: cacheTtl ? { ...QuotaManager.getGlobalSettings().cacheTtl, ...cacheTtl } : QuotaManager.getGlobalSettings().cacheTtl,
   });

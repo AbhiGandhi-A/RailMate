@@ -7,6 +7,7 @@ export class QuotaManager {
   private static globalSettings: AdminSettings = {
     globalDailySpendingLimit: 5000,
     globalMonthlySpendingLimit: 150000,
+    enforceQuotaLimits: false, // Disables automatic quota restrictions by default
     perUserRateLimitPerMin: 30,
     perIpRateLimitPerMin: 60,
     requestDebounceMs: 500,
@@ -71,25 +72,34 @@ export class QuotaManager {
   }
 
   static canUseProvider(providerId: ProviderId, creditCost = 1): { allowed: boolean; reason?: string } {
+    // 1. Manual Global Disable Switch
     if (this.globalSettings.globalDisableSwitch) {
       return { allowed: false, reason: 'Global disable switch activated by admin.' };
     }
 
     const quota = this.getQuota(providerId);
+
+    // 2. Manual Provider Disable
     if (quota.customDisabled) {
       return { allowed: false, reason: `Provider ${providerId} is manually disabled.` };
     }
 
-    if (quota.warningLevel === 'DISABLED_100') {
-      return { allowed: false, reason: `Provider ${providerId} quota is exhausted (100%).` };
+    // 3. Provider-side HTTP 429 Cooldown check
+    if (quota.rateLimitExceededUntil && Date.now() < quota.rateLimitExceededUntil) {
+      return {
+        allowed: false,
+        reason: `Provider ${providerId} is temporarily paused due to provider-side HTTP 429 rate limit.`,
+      };
     }
 
-    if (quota.dailyUsed + creditCost > quota.dailyLimit) {
-      return { allowed: false, reason: `Provider ${providerId} daily quota exceeded.` };
-    }
-
-    if (quota.monthlyUsed + creditCost > quota.monthlyLimit) {
-      return { allowed: false, reason: `Provider ${providerId} monthly quota exceeded.` };
+    // 4. Global Limits Enforcement (Disabled by default unless explicitly enabled)
+    if (this.globalSettings.enforceQuotaLimits) {
+      if (quota.dailyUsed + creditCost > quota.dailyLimit) {
+        return { allowed: false, reason: `Provider ${providerId} daily limit reached.` };
+      }
+      if (quota.monthlyUsed + creditCost > quota.monthlyLimit) {
+        return { allowed: false, reason: `Provider ${providerId} monthly limit reached.` };
+      }
     }
 
     return { allowed: true };
@@ -100,7 +110,7 @@ export class QuotaManager {
     quota.dailyUsed += creditCost;
     quota.monthlyUsed += creditCost;
 
-    // Check header updates if provided by vendor API
+    // Record vendor remaining quota headers if provided
     if (headers) {
       const rem = headers['x-ratelimit-remaining'] || headers['x-quota-remaining'];
       if (rem && !isNaN(parseInt(rem))) {
@@ -109,27 +119,14 @@ export class QuotaManager {
       }
     }
 
-    // Calculate percentage and update warning level
-    const dailyPct = (quota.dailyUsed / quota.dailyLimit) * 100;
-    const monthlyPct = (quota.monthlyUsed / quota.monthlyLimit) * 100;
-    const maxPct = Math.max(dailyPct, monthlyPct);
+    this.quotas.set(providerId, quota);
+  }
 
-    if (maxPct >= 100) {
-      quota.warningLevel = 'DISABLED_100';
-      console.warn(`[QuotaManager] Provider ${providerId} reached 100% quota! Disabling calls.`);
-    } else if (maxPct >= 95) {
-      quota.warningLevel = 'CRITICAL_95';
-      console.warn(`[QuotaManager] Provider ${providerId} at 95% quota limit. Nonessential calls throttled.`);
-    } else if (maxPct >= 85) {
-      quota.warningLevel = 'REDUCED_85';
-      console.warn(`[QuotaManager] Provider ${providerId} at 85% quota limit. Optional calls reduced.`);
-    } else if (maxPct >= 70) {
-      quota.warningLevel = 'WARNING_70';
-      console.warn(`[QuotaManager] Provider ${providerId} at 70% quota limit. Admin notified.`);
-    } else {
-      quota.warningLevel = 'NORMAL';
-    }
-
+  // Record HTTP 429 response from vendor API and pause calls temporarily
+  static handleHttp429(providerId: ProviderId, cooldownMs = 60000) {
+    const quota = this.getQuota(providerId);
+    quota.rateLimitExceededUntil = Date.now() + cooldownMs;
+    console.warn(`[QuotaManager] Provider ${providerId} received HTTP 429. Pausing calls for ${cooldownMs / 1000}s.`);
     this.quotas.set(providerId, quota);
   }
 

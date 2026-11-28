@@ -3,6 +3,7 @@ import { EndpointFeature, ProviderId } from './railway';
 export interface AdminSettings {
   globalDailySpendingLimit: number;
   globalMonthlySpendingLimit: number;
+  enforceQuotaLimits?: boolean; // Default false: Limits are informational unless explicitly enabled
   perUserRateLimitPerMin: number;
   perIpRateLimitPerMin: number;
   requestDebounceMs: number;

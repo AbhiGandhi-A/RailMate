@@ -12,7 +12,7 @@ import {
   TrainSchedule,
 } from '../types/railway';
 import { ProviderHealth } from '../types/provider';
-import { ResponseNormalizer } from '../core/ResponseNormalizer';
+import { QuotaManager } from '../core/QuotaManager';
 
 export abstract class BaseProvider implements RailwayDataProvider {
   abstract readonly id: ProviderId;
@@ -58,6 +58,10 @@ export abstract class BaseProvider implements RailwayDataProvider {
       this.latencyMs = Date.now() - startTime;
       const headers: Record<string, string> = {};
       response.headers.forEach((v, k) => (headers[k.toLowerCase()] = v));
+
+      if (response.status === 429) {
+        QuotaManager.handleHttp429(this.id, 60000);
+      }
 
       if (!response.ok) {
         this.consecutiveFailures++;

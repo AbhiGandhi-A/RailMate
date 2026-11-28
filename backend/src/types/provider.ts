@@ -23,6 +23,7 @@ export interface ProviderQuotaInfo {
   planName: string;
   warningLevel: 'NORMAL' | 'WARNING_70' | 'REDUCED_85' | 'CRITICAL_95' | 'DISABLED_100';
   customDisabled: boolean;
+  rateLimitExceededUntil?: number; // Timestamp until provider is paused due to HTTP 429
 }
 
 export interface ProviderHealth {
