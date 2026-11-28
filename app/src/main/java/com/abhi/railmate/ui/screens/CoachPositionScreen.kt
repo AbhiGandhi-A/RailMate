@@ -87,15 +87,21 @@ fun CoachPositionScreen(
             ErrorStateView(errorMessage = errorMessage!!, onRetry = { fetchCoach() })
         } else if (responseData != null) {
             val res = responseData!!
-            SourceMetadataHeader(
-                source = res.source,
-                isCached = res.isCached,
-                freshness = res.freshness,
-                lastUpdated = res.lastUpdated
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+            if (!res.success || res.freshness == "UNAVAILABLE" || res.data == null) {
+                ErrorStateView(
+                    errorMessage = res.errorMessage ?: "Live railway information is currently unavailable. Please try again later.",
+                    onRetry = { fetchCoach() }
+                )
+            } else {
+                SourceMetadataHeader(
+                    source = res.source ?: "GATEWAY",
+                    isCached = res.isCached,
+                    freshness = res.freshness,
+                    lastUpdated = res.lastUpdated
+                )
+                Spacer(modifier = Modifier.height(12.dp))
 
-            res.data?.let { comp ->
+                val comp = res.data
                 Text(
                     text = "${comp.trainNumber} - ${comp.trainName}",
                     fontWeight = FontWeight.Bold,
@@ -114,7 +120,7 @@ fun CoachPositionScreen(
                         CoachBox(coach)
                     }
                 }
-            } ?: EmptyStateView("No Coach Data", "Coach position layout not available for $trainNum.")
+            }
         } else {
             EmptyStateView("Coach Composition", "Enter train number above to check coach order layout.")
         }

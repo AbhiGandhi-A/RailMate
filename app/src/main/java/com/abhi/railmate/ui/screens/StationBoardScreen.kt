@@ -88,15 +88,21 @@ fun StationBoardScreen(
             }
             is UiState.Success -> {
                 val res = state.response
-                SourceMetadataHeader(
-                    source = res.source,
-                    isCached = res.isCached,
-                    freshness = res.freshness,
-                    lastUpdated = res.lastUpdated
-                )
-                Spacer(modifier = Modifier.height(8.dp))
+                if (!res.success || res.freshness == "UNAVAILABLE" || res.data == null) {
+                    ErrorStateView(
+                        errorMessage = res.errorMessage ?: "Live railway information is currently unavailable. Please try again later.",
+                        onRetry = { viewModel.fetchStationBoard(stationCode) }
+                    )
+                } else {
+                    SourceMetadataHeader(
+                        source = res.source ?: "GATEWAY",
+                        isCached = res.isCached,
+                        freshness = res.freshness,
+                        lastUpdated = res.lastUpdated
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                res.data?.let { board ->
+                    val board = res.data
                     Text(
                         text = "Live Trains at ${board.stationName} (Next ${board.timeWindowMinutes} mins)",
                         fontWeight = FontWeight.Bold,
@@ -109,7 +115,7 @@ fun StationBoardScreen(
                             StationBoardTrainRow(train)
                         }
                     }
-                } ?: EmptyStateView("No Station Board Data", "No live trains currently listed for $stationCode.")
+                }
             }
         }
     }

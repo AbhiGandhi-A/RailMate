@@ -90,15 +90,21 @@ fun PnrStatusScreen(
             }
             is UiState.Success -> {
                 val res = state.response
-                SourceMetadataHeader(
-                    source = res.source,
-                    isCached = res.isCached,
-                    freshness = res.freshness,
-                    lastUpdated = res.lastUpdated
-                )
-                Spacer(modifier = Modifier.height(8.dp))
+                if (!res.success || res.freshness == "UNAVAILABLE" || res.data == null) {
+                    ErrorStateView(
+                        errorMessage = res.errorMessage ?: "Live railway information is currently unavailable. Please try again later.",
+                        onRetry = { viewModel.fetchPnrStatus(pnrInput) }
+                    )
+                } else {
+                    SourceMetadataHeader(
+                        source = res.source ?: "GATEWAY",
+                        isCached = res.isCached,
+                        freshness = res.freshness,
+                        lastUpdated = res.lastUpdated
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                res.data?.let { pnr ->
+                    val pnr = res.data
                     PnrSummaryCard(pnr)
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
@@ -112,7 +118,7 @@ fun PnrStatusScreen(
                             PassengerCard(pass)
                         }
                     }
-                } ?: EmptyStateView("PNR Not Found", "Unable to retrieve status for PNR $pnrInput.")
+                }
             }
         }
     }

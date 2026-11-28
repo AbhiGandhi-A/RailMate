@@ -90,15 +90,21 @@ fun LiveStatusScreen(
             }
             is UiState.Success -> {
                 val res = state.response
-                SourceMetadataHeader(
-                    source = res.source,
-                    isCached = res.isCached,
-                    freshness = res.freshness,
-                    lastUpdated = res.lastUpdated
-                )
-                Spacer(modifier = Modifier.height(8.dp))
+                if (!res.success || res.freshness == "UNAVAILABLE" || res.data == null) {
+                    ErrorStateView(
+                        errorMessage = res.errorMessage ?: "Live railway information is currently unavailable. Please try again later.",
+                        onRetry = { viewModel.fetchLiveStatus(trainNum) }
+                    )
+                } else {
+                    SourceMetadataHeader(
+                        source = res.source ?: "GATEWAY",
+                        isCached = res.isCached,
+                        freshness = res.freshness,
+                        lastUpdated = res.lastUpdated
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                res.data?.let { liveData ->
+                    val liveData = res.data
                     LiveStatusHeaderCard(liveData)
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
@@ -112,7 +118,7 @@ fun LiveStatusScreen(
                             StationTimelineRow(st, isCurrent = st.stationCode == liveData.currentStationCode)
                         }
                     }
-                } ?: EmptyStateView("No Live Data", "Unable to retrieve live running status for train $trainNum.")
+                }
             }
         }
     }

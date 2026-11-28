@@ -30,7 +30,6 @@ fun SourceMetadataHeader(
     ) {
         // Source Badge
         val sourceBg = when (source.uppercase()) {
-            "API.SH", "APISH" -> Color(0xFF0284C7)
             "RAILKIT" -> Color(0xFF7C3AED)
             "RAILRADAR" -> Color(0xFFDB2777)
             "RAILENGINE" -> Color(0xFF059669)
@@ -54,7 +53,8 @@ fun SourceMetadataHeader(
             isCached || freshness == "CACHED" -> "CACHED" to Color(0xFF475569)
             freshness == "LIVE" -> "LIVE" to Color(0xFF16A34A)
             freshness == "FALLBACK_LIVE" -> "FALLBACK LIVE" to Color(0xFFEA580C)
-            else -> "MOCK / STALE" to Color(0xFF6B7280)
+            freshness == "UNAVAILABLE" -> "UNAVAILABLE" to Color(0xFFDC2626)
+            else -> "UNAVAILABLE" to Color(0xFFDC2626)
         }
 
         Text(

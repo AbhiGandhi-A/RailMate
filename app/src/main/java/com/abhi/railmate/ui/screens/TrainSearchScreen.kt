@@ -112,21 +112,28 @@ fun TrainSearchScreen(
             }
             is UiState.Success -> {
                 val res = state.response
-                SourceMetadataHeader(
-                    source = res.source,
-                    isCached = res.isCached,
-                    freshness = res.freshness,
-                    lastUpdated = res.lastUpdated
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                val trains = res.data ?: emptyList()
-                if (trains.isEmpty()) {
-                    EmptyStateView("No Trains Found", "No active trains found between $fromCode and $toCode.")
+                if (!res.success || res.freshness == "UNAVAILABLE" || res.data == null) {
+                    ErrorStateView(
+                        errorMessage = res.errorMessage ?: "Live railway information is currently unavailable. Please try again later.",
+                        onRetry = { viewModel.searchTrainsBetweenStations(fromCode, toCode) }
+                    )
                 } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(trains) { train ->
-                            TrainCard(train)
+                    SourceMetadataHeader(
+                        source = res.source ?: "GATEWAY",
+                        isCached = res.isCached,
+                        freshness = res.freshness,
+                        lastUpdated = res.lastUpdated
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    val trains = res.data
+                    if (trains.isEmpty()) {
+                        EmptyStateView("No Trains Found", "No active trains found between $fromCode and $toCode.")
+                    } else {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(trains) { train ->
+                                TrainCard(train)
+                            }
                         }
                     }
                 }
