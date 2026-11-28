@@ -46,7 +46,7 @@ export abstract class BaseProvider implements RailwayDataProvider {
     options: RequestInit = {}
   ): Promise<{ data: any; headers: Record<string, string> }> {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
+    const timeout = setTimeout(() => controller.abort(), 10000);
 
     const startTime = Date.now();
     try {
