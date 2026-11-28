@@ -6,8 +6,8 @@ describe('API Quota Manager & Global Usage Protection Tests', () => {
   });
 
   test('Tracks daily and monthly quotas independently', () => {
-    QuotaManager.recordUsage('APISH', 5);
-    const q = QuotaManager.getQuota('APISH');
+    QuotaManager.recordUsage('RAILENGINE', 5);
+    const q = QuotaManager.getQuota('RAILENGINE');
     expect(q.dailyUsed).toBe(5);
     expect(q.monthlyUsed).toBe(5);
   });
@@ -47,7 +47,7 @@ describe('API Quota Manager & Global Usage Protection Tests', () => {
 
   test('Global disable switch halts all provider requests', () => {
     QuotaManager.updateGlobalSettings({ globalDisableSwitch: true });
-    const check = QuotaManager.canUseProvider('APISH');
+    const check = QuotaManager.canUseProvider('RAILENGINE');
     expect(check.allowed).toBe(false);
     expect(check.reason).toContain('Global disable switch');
   });

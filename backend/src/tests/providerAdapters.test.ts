@@ -1,4 +1,3 @@
-import { ApiShProvider } from '../adapters/ApiShProvider';
 import { RailKitProvider } from '../adapters/RailKitProvider';
 import { RailRadarProvider } from '../adapters/RailRadarProvider';
 import { RailEngineProvider } from '../adapters/RailEngineProvider';
@@ -7,22 +6,12 @@ import { IrctcDevProvider } from '../adapters/IrctcDevProvider';
 
 jest.setTimeout(15000);
 
-describe('All Six Provider Adapters Unit Tests', () => {
-  const apish = new ApiShProvider();
+describe('Five Active Provider Adapters Unit Tests', () => {
   const railkit = new RailKitProvider();
   const railradar = new RailRadarProvider();
   const railengine = new RailEngineProvider();
   const qrail = new QrailProvider();
   const irctcdev = new IrctcDevProvider();
-
-  test('ApiShProvider station search returns response object', async () => {
-    const stations = await apish.searchStations('NDLS');
-    expect(stations).toHaveProperty('success');
-    expect(stations.source).toBe('API.SH');
-
-    const schedule = await apish.getTrainSchedule('12301');
-    expect(schedule).toHaveProperty('success');
-  });
 
   test('RailKitProvider PNR & Coach composition handling', async () => {
     const pnr = await railkit.getPnrStatus('2837492019');
@@ -69,8 +58,8 @@ describe('All Six Provider Adapters Unit Tests', () => {
     expect(live).toHaveProperty('success');
   });
 
-  test('All 6 providers implement healthCheck correctly', async () => {
-    const providers = [apish, railkit, railradar, railengine, qrail, irctcdev];
+  test('All 5 providers implement healthCheck correctly', async () => {
+    const providers = [railkit, railradar, railengine, qrail, irctcdev];
     for (const p of providers) {
       const health = await p.healthCheck();
       expect(health.providerId).toBe(p.id);

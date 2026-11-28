@@ -1,5 +1,4 @@
 import { RailwayDataProvider } from '../adapters/RailwayDataProvider';
-import { ApiShProvider } from '../adapters/ApiShProvider';
 import { RailKitProvider } from '../adapters/RailKitProvider';
 import { RailRadarProvider } from '../adapters/RailRadarProvider';
 import { RailEngineProvider } from '../adapters/RailEngineProvider';
@@ -16,7 +15,6 @@ export class ProviderManager {
   private static providers: Map<ProviderId, RailwayDataProvider> = new Map();
 
   static initialize() {
-    this.providers.set('APISH', new ApiShProvider());
     this.providers.set('RAILKIT', new RailKitProvider());
     this.providers.set('RAILRADAR', new RailRadarProvider());
     this.providers.set('RAILENGINE', new RailEngineProvider());
@@ -35,21 +33,21 @@ export class ProviderManager {
   // Get ordered list of eligible providers for a specific feature
   static getEligibleProviders(endpoint: EndpointFeature): RailwayDataProvider[] {
     const defaultRoutingPreferences: Record<EndpointFeature, ProviderId[]> = {
-      TRAIN_SEARCH: ['QRAIL', 'APISH', 'RAILENGINE', 'RAILRADAR', 'RAILKIT', 'IRCTCDEV'],
-      TRAIN_TIMETABLE: ['QRAIL', 'APISH', 'RAILENGINE', 'RAILRADAR', 'RAILKIT', 'IRCTCDEV'],
-      TRAINS_BETWEEN_STATIONS: ['QRAIL', 'APISH', 'RAILENGINE', 'RAILRADAR', 'RAILKIT', 'IRCTCDEV'],
-      LIVE_TRAIN_STATUS: ['RAILENGINE', 'IRCTCDEV', 'RAILRADAR', 'APISH', 'QRAIL', 'RAILKIT'],
-      PNR_STATUS: ['IRCTCDEV', 'QRAIL', 'RAILKIT', 'APISH', 'RAILRADAR', 'RAILENGINE'],
-      STATION_LIVE_BOARD: ['RAILRADAR', 'RAILENGINE', 'APISH', 'QRAIL', 'RAILKIT', 'IRCTCDEV'],
-      COACH_COMPOSITION: ['RAILRADAR', 'RAILKIT', 'APISH', 'QRAIL', 'RAILENGINE', 'IRCTCDEV'],
-      STATION_SEARCH: ['APISH', 'RAILENGINE', 'QRAIL', 'RAILRADAR', 'RAILKIT', 'IRCTCDEV'],
-      TRAIN_HISTORY: ['RAILKIT', 'RAILRADAR', 'APISH', 'QRAIL', 'RAILENGINE', 'IRCTCDEV'],
-      TRAIN_ROUTE: ['QRAIL', 'APISH', 'RAILENGINE', 'RAILRADAR', 'RAILKIT', 'IRCTCDEV'],
-      PLATFORM_INFO: ['RAILENGINE', 'RAILRADAR', 'APISH', 'QRAIL', 'RAILKIT', 'IRCTCDEV'],
-      TRAIN_DELAY: ['RAILENGINE', 'IRCTCDEV', 'RAILRADAR', 'APISH', 'QRAIL', 'RAILKIT'],
+      TRAIN_SEARCH: ['IRCTCDEV', 'QRAIL', 'RAILENGINE', 'RAILRADAR', 'RAILKIT'],
+      TRAIN_TIMETABLE: ['IRCTCDEV', 'RAILKIT', 'QRAIL', 'RAILENGINE', 'RAILRADAR'],
+      TRAINS_BETWEEN_STATIONS: ['IRCTCDEV', 'RAILKIT', 'QRAIL', 'RAILENGINE', 'RAILRADAR'],
+      LIVE_TRAIN_STATUS: ['RAILENGINE', 'IRCTCDEV', 'RAILRADAR', 'RAILKIT', 'QRAIL'],
+      PNR_STATUS: ['IRCTCDEV', 'RAILKIT', 'RAILENGINE', 'QRAIL', 'RAILRADAR'],
+      STATION_LIVE_BOARD: ['RAILRADAR', 'RAILENGINE', 'IRCTCDEV', 'RAILKIT', 'QRAIL'],
+      COACH_COMPOSITION: ['RAILENGINE', 'RAILRADAR', 'RAILKIT', 'QRAIL', 'IRCTCDEV'],
+      STATION_SEARCH: ['RAILENGINE', 'RAILKIT', 'QRAIL', 'RAILRADAR', 'IRCTCDEV'],
+      TRAIN_HISTORY: ['RAILKIT', 'RAILRADAR', 'RAILENGINE', 'QRAIL', 'IRCTCDEV'],
+      TRAIN_ROUTE: ['RAILENGINE', 'QRAIL', 'RAILRADAR', 'RAILKIT', 'IRCTCDEV'],
+      PLATFORM_INFO: ['RAILENGINE', 'RAILRADAR', 'QRAIL', 'RAILKIT', 'IRCTCDEV'],
+      TRAIN_DELAY: ['RAILKIT', 'RAILENGINE', 'IRCTCDEV', 'RAILRADAR', 'QRAIL'],
     };
 
-    const preferredOrder = defaultRoutingPreferences[endpoint] || ['APISH', 'QRAIL', 'RAILENGINE', 'RAILRADAR', 'IRCTCDEV', 'RAILKIT'];
+    const preferredOrder = defaultRoutingPreferences[endpoint] || ['RAILENGINE', 'IRCTCDEV', 'RAILKIT', 'QRAIL', 'RAILRADAR'];
 
     return preferredOrder
       .map((id) => {

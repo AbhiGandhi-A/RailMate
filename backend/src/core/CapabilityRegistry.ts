@@ -7,37 +7,46 @@ export class CapabilityRegistry {
   static initializeDefaults() {
     // Key format: `${providerId}:${endpoint}`
     const defaults: { providerId: ProviderId; endpoint: EndpointFeature; config: Partial<EndpointCapabilityConfig> }[] = [
-      // API.SH Capabilities
-      { providerId: 'APISH', endpoint: 'STATION_SEARCH', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
-      { providerId: 'APISH', endpoint: 'TRAIN_SEARCH', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
-      { providerId: 'APISH', endpoint: 'TRAIN_TIMETABLE', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
-      { providerId: 'APISH', endpoint: 'LIVE_TRAIN_STATUS', config: { isSupported: true, isEnabled: true, priority: 4, creditCost: 2 } },
-      { providerId: 'APISH', endpoint: 'STATION_LIVE_BOARD', config: { isSupported: true, isEnabled: true, priority: 3, creditCost: 2 } },
-
-      // RailKit Capabilities (Restricted plan awareness)
-      { providerId: 'RAILKIT', endpoint: 'PNR_STATUS', config: { isSupported: true, isEnabled: true, priority: 3, creditCost: 1 } },
-      { providerId: 'RAILKIT', endpoint: 'COACH_COMPOSITION', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
-      { providerId: 'RAILKIT', endpoint: 'TRAIN_HISTORY', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
-
-      // RailRadar Capabilities (Sandbox awareness)
-      { providerId: 'RAILRADAR', endpoint: 'STATION_LIVE_BOARD', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
-      { providerId: 'RAILRADAR', endpoint: 'COACH_COMPOSITION', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
-      { providerId: 'RAILRADAR', endpoint: 'LIVE_TRAIN_STATUS', config: { isSupported: true, isEnabled: true, priority: 3, creditCost: 1 } },
-      { providerId: 'RAILRADAR', endpoint: 'TRAIN_HISTORY', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
-
-      // RailEngine Capabilities
+      // RailEngine Capabilities (Worker Endpoint: https://railway-engine.apkscope.workers.dev)
       { providerId: 'RAILENGINE', endpoint: 'LIVE_TRAIN_STATUS', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
-      { providerId: 'RAILENGINE', endpoint: 'STATION_LIVE_BOARD', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
-      { providerId: 'RAILENGINE', endpoint: 'STATION_SEARCH', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
+      { providerId: 'RAILENGINE', endpoint: 'TRAIN_TIMETABLE', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'RAILENGINE', endpoint: 'TRAIN_ROUTE', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'RAILENGINE', endpoint: 'TRAIN_SEARCH', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'RAILENGINE', endpoint: 'STATION_SEARCH', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'RAILENGINE', endpoint: 'PNR_STATUS', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
+      { providerId: 'RAILENGINE', endpoint: 'STATION_LIVE_BOARD', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'RAILENGINE', endpoint: 'COACH_COMPOSITION', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'RAILENGINE', endpoint: 'PLATFORM_INFO', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
 
-      // Qrail Capabilities
+      // RailKit Capabilities (Endpoint: https://api.railkit.in/api/v1)
+      { providerId: 'RAILKIT', endpoint: 'PNR_STATUS', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'RAILKIT', endpoint: 'LIVE_TRAIN_STATUS', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
+      { providerId: 'RAILKIT', endpoint: 'TRAIN_HISTORY', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'RAILKIT', endpoint: 'TRAIN_DELAY', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'RAILKIT', endpoint: 'STATION_LIVE_BOARD', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
+      { providerId: 'RAILKIT', endpoint: 'TRAINS_BETWEEN_STATIONS', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'RAILKIT', endpoint: 'TRAIN_TIMETABLE', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
+      { providerId: 'RAILKIT', endpoint: 'STATION_SEARCH', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
+      { providerId: 'RAILKIT', endpoint: 'TRAIN_SEARCH', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
+
+      // RailRadar Capabilities (Endpoint: https://api.railradar.in/v1)
+      { providerId: 'RAILRADAR', endpoint: 'LIVE_TRAIN_STATUS', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
+      { providerId: 'RAILRADAR', endpoint: 'STATION_LIVE_BOARD', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'RAILRADAR', endpoint: 'COACH_COMPOSITION', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
+
+      // Qrail Capabilities (Endpoint: https://api.qrail.in/api)
       { providerId: 'QRAIL', endpoint: 'TRAIN_SEARCH', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'QRAIL', endpoint: 'TRAINS_BETWEEN_STATIONS', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
       { providerId: 'QRAIL', endpoint: 'TRAIN_TIMETABLE', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
       { providerId: 'QRAIL', endpoint: 'PNR_STATUS', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
 
-      // IRCTC.dev Capabilities
+      // IRCTC.dev Capabilities (Endpoint: https://irctc.dev/api/v1)
+      { providerId: 'IRCTCDEV', endpoint: 'TRAIN_SEARCH', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'IRCTCDEV', endpoint: 'TRAINS_BETWEEN_STATIONS', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'IRCTCDEV', endpoint: 'TRAIN_TIMETABLE', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'IRCTCDEV', endpoint: 'LIVE_TRAIN_STATUS', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
+      { providerId: 'IRCTCDEV', endpoint: 'STATION_LIVE_BOARD', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
       { providerId: 'IRCTCDEV', endpoint: 'PNR_STATUS', config: { isSupported: true, isEnabled: true, priority: 1, creditCost: 1 } },
-      { providerId: 'IRCTCDEV', endpoint: 'LIVE_TRAIN_STATUS', config: { isSupported: true, isEnabled: true, priority: 2, creditCost: 1 } },
     ];
 
     defaults.forEach(({ providerId, endpoint, config }) => {

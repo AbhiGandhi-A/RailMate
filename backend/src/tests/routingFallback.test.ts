@@ -17,7 +17,7 @@ describe('Configurable Routing Engine & Provider Fallback Tests', () => {
     expect(pnrProviders[0].id).toBe('IRCTCDEV');
 
     const searchProviders = ProviderManager.getEligibleProviders('TRAIN_SEARCH');
-    expect(searchProviders[0].id).toBe('QRAIL');
+    expect(searchProviders[0].id).toBe('IRCTCDEV');
   });
 
   test('Fallback System handles primary provider failure', async () => {

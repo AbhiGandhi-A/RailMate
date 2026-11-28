@@ -26,10 +26,9 @@ export class QuotaManager {
 
   static initializeDefaults() {
     const defaultQuotas: Record<ProviderId, Partial<ProviderQuotaInfo>> = {
-      APISH: { dailyLimit: 100, monthlyLimit: 1000, planName: 'Developer Starter' },
       RAILKIT: { dailyLimit: 10, monthlyLimit: 50, planName: 'Free Restricted' },
-      RAILRADAR: { dailyLimit: 20, monthlyLimit: 100, planName: 'Sandbox Non-Commercial' },
-      RAILENGINE: { dailyLimit: 2600, monthlyLimit: 78000, planName: '600/10min Rate Limit' },
+      RAILRADAR: { dailyLimit: 20, monthlyLimit: 100, planName: 'Free / Hobby' },
+      RAILENGINE: { dailyLimit: 2600, monthlyLimit: 78000, planName: 'Cloudflare Worker Engine' },
       QRAIL: { dailyLimit: 100, monthlyLimit: 3000, planName: 'Standard Free' },
       IRCTCDEV: { dailyLimit: 500, monthlyLimit: 10000, planName: 'Signup Grant' },
     };

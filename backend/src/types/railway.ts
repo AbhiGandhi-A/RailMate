@@ -1,6 +1,6 @@
-export type ProviderId = 'APISH' | 'RAILKIT' | 'RAILRADAR' | 'RAILENGINE' | 'QRAIL' | 'IRCTCDEV';
+export type ProviderId = 'RAILKIT' | 'RAILRADAR' | 'RAILENGINE' | 'QRAIL' | 'IRCTCDEV';
 
-export type ProviderName = 'API.SH' | 'RailKit' | 'RailRadar' | 'RailEngine' | 'Qrail' | 'IRCTC.dev' | 'CACHE';
+export type ProviderName = 'RailKit' | 'RailRadar' | 'RailEngine' | 'Qrail' | 'IRCTC.dev' | 'CACHE';
 
 export type EndpointFeature =
   | 'STATION_SEARCH'

@@ -25,19 +25,55 @@ export class IrctcDevProvider extends BaseProvider {
   }
 
   async searchStations(query: string): Promise<NormalizedResponse<Station[]>> {
-    return ResponseNormalizer.error('Station search not supported on IRCTC.dev', 'UNSUPPORTED_ENDPOINT', this.name);
+    try {
+      if (this.apiKey) {
+        const { data, headers } = await this.executeRequest(`${this.baseUrl}/trains/stations?query=${encodeURIComponent(query)}`, {
+          headers: { 'x-api-key': this.apiKey },
+        });
+        QuotaManager.recordUsage(this.id, 1, headers);
+        if (data) return ResponseNormalizer.success(Array.isArray(data) ? data : (data.stations || [data]), this.name, 'LIVE');
+      }
+    } catch (e: any) {}
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async searchTrains(query: string): Promise<NormalizedResponse<Train[]>> {
-    return ResponseNormalizer.error('Train search not supported on IRCTC.dev', 'UNSUPPORTED_ENDPOINT', this.name);
+    try {
+      if (this.apiKey) {
+        const { data, headers } = await this.executeRequest(`${this.baseUrl}/trains/search/name?name=${encodeURIComponent(query)}`, {
+          headers: { 'x-api-key': this.apiKey },
+        });
+        QuotaManager.recordUsage(this.id, 1, headers);
+        if (data) return ResponseNormalizer.success(Array.isArray(data) ? data : (data.trains || [data]), this.name, 'LIVE');
+      }
+    } catch (e: any) {}
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async getTrainsBetweenStations(from: string, to: string, date?: string): Promise<NormalizedResponse<Train[]>> {
-    return ResponseNormalizer.error('Trains between stations not supported on IRCTC.dev', 'UNSUPPORTED_ENDPOINT', this.name);
+    try {
+      if (this.apiKey) {
+        const { data, headers } = await this.executeRequest(`${this.baseUrl}/trains/search?from=${from}&to=${to}&date=${date || ''}`, {
+          headers: { 'x-api-key': this.apiKey },
+        });
+        QuotaManager.recordUsage(this.id, 1, headers);
+        if (data) return ResponseNormalizer.success(Array.isArray(data) ? data : (data.trains || [data]), this.name, 'LIVE');
+      }
+    } catch (e: any) {}
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async getTrainSchedule(trainNumber: string): Promise<NormalizedResponse<TrainSchedule>> {
-    return ResponseNormalizer.error('Train schedule not supported on IRCTC.dev', 'UNSUPPORTED_ENDPOINT', this.name);
+    try {
+      if (this.apiKey) {
+        const { data, headers } = await this.executeRequest(`${this.baseUrl}/trains/${trainNumber}`, {
+          headers: { 'x-api-key': this.apiKey },
+        });
+        QuotaManager.recordUsage(this.id, 1, headers);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
+      }
+    } catch (e: any) {}
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async getLiveTrainStatus(trainNumber: string, date?: string): Promise<NormalizedResponse<LiveTrainStatus>> {
@@ -69,7 +105,16 @@ export class IrctcDevProvider extends BaseProvider {
   }
 
   async getStationLiveBoard(stationCode: string, hours = 2): Promise<NormalizedResponse<StationBoard>> {
-    return ResponseNormalizer.error('Station board not supported on IRCTC.dev', 'UNSUPPORTED_ENDPOINT', this.name);
+    try {
+      if (this.apiKey) {
+        const { data, headers } = await this.executeRequest(`${this.baseUrl}/live/station/${stationCode}?hours=${hours}`, {
+          headers: { 'x-api-key': this.apiKey },
+        });
+        QuotaManager.recordUsage(this.id, 1, headers);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
+      }
+    } catch (e: any) {}
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async getCoachComposition(trainNumber: string): Promise<NormalizedResponse<CoachComposition>> {
