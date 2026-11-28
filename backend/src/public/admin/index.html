@@ -101,11 +101,11 @@
     </div>
     <div class="metric-card">
       <div class="metric-label">Cache Hit Ratio</div>
-      <div class="metric-val" id="cacheRatio">86.2%</div>
+      <div class="metric-val" id="cacheRatio">N/A</div>
     </div>
     <div class="metric-card">
       <div class="metric-label">Provider Success Rate</div>
-      <div class="metric-val" id="successRate">98.4%</div>
+      <div class="metric-val" id="successRate">N/A</div>
     </div>
   </div>
 
@@ -218,8 +218,15 @@
     function renderData(data) {
       document.getElementById('dailyReqs').innerText = data.metrics.totalDailyRequests;
       document.getElementById('monthlyReqs').innerText = data.metrics.totalMonthlyRequests;
-      document.getElementById('cacheRatio').innerText = data.metrics.cacheHitPercentage + '%';
-      document.getElementById('successRate').innerText = data.metrics.providerSuccessRate + '%';
+
+      // Pure status formatting without fake defaults
+      document.getElementById('cacheRatio').innerText = data.metrics.cacheHitPercentage !== null
+        ? data.metrics.cacheHitPercentage + '%'
+        : 'N/A';
+
+      document.getElementById('successRate').innerText = data.metrics.providerSuccessRate !== null
+        ? data.metrics.providerSuccessRate + '%'
+        : 'N/A';
 
       renderCharts(data);
 
@@ -228,38 +235,45 @@
 
       data.providerCards.forEach(p => {
         const dailyPct = Math.min(100, Math.round((p.quota.dailyUsed / p.quota.dailyLimit) * 100));
-        const badgeClass = p.health.isOnline ? (p.quota.customDisabled ? 'badge-warning' : 'badge-online') : 'badge-danger';
-        const badgeText = p.quota.customDisabled ? 'DISABLED' : (p.health.isOnline ? 'ONLINE' : 'OFFLINE');
+
+        const computedStatus = p.health.computedStatus || (p.quota.customDisabled ? 'DISABLED' : (p.health.isOnline ? 'HEALTHY' : 'OFFLINE'));
+
+        let badgeClass = 'badge-online';
+        if (computedStatus === 'DISABLED' || computedStatus === 'OFFLINE' || computedStatus === 'AUTH FAILED') {
+          badgeClass = 'badge-danger';
+        } else if (computedStatus === 'RATE LIMITED' || computedStatus === 'DEGRADED') {
+          badgeClass = 'badge-warning';
+        }
 
         const card = document.createElement('div');
         card.className = 'provider-card';
         card.innerHTML = `
           <div class="card-header">
             <span class="card-title">${p.name}</span>
-            <span class="badge ${badgeClass}">${badgeText}</span>
+            <span class="badge ${badgeClass}">${computedStatus}</span>
           </div>
           <div class="stat-row">
             <span>API Key (Masked):</span>
-            <span class="stat-val">${p.maskedKey}</span>
+            <span class="stat-val">${p.maskedKey || 'NOT CONFIGURED'}</span>
           </div>
           <div class="stat-row">
-            <span>Plan:</span>
+            <span>Plan (Informational):</span>
             <span class="stat-val">${p.quota.planName}</span>
           </div>
           <div class="stat-row">
-            <span>Daily Used:</span>
+            <span>Daily Usage:</span>
             <span class="stat-val">${p.quota.dailyUsed} / ${p.quota.dailyLimit}</span>
           </div>
           <div class="progress-bar">
             <div class="progress-fill" style="width: ${dailyPct}%;"></div>
           </div>
           <div class="stat-row">
-            <span>Monthly Used:</span>
+            <span>Monthly Usage:</span>
             <span class="stat-val">${p.quota.monthlyUsed} / ${p.quota.monthlyLimit}</span>
           </div>
           <div class="stat-row">
-            <span>Latency:</span>
-            <span class="stat-val">${p.health.latencyMs} ms</span>
+            <span>Measured Latency:</span>
+            <span class="stat-val">${p.health.latencyMs > 0 ? p.health.latencyMs + ' ms' : 'N/A'}</span>
           </div>
           <div style="margin-top: 10px; display: flex; gap: 8px;">
             <button class="btn ${p.quota.customDisabled ? '' : 'btn-danger'}" onclick="toggleProvider('${p.id}', ${!p.quota.customDisabled})">
@@ -288,11 +302,13 @@
 
       if (cacheChartInst) cacheChartInst.destroy();
       const ctx2 = document.getElementById('cacheChart').getContext('2d');
+      const hits = data.infrastructure?.redisMetrics?.cacheHits || 0;
+      const misses = data.infrastructure?.redisMetrics?.cacheMisses || 0;
       cacheChartInst = new Chart(ctx2, {
         type: 'doughnut',
         data: {
           labels: ['Cache Hits', 'Cache Misses'],
-          datasets: [{ data: [data.metrics.cacheHitPercentage, data.metrics.cacheMissPercentage], backgroundColor: ['#22c55e', '#ef4444'] }]
+          datasets: [{ data: [hits, misses], backgroundColor: ['#22c55e', '#ef4444'] }]
         },
         options: { responsive: true }
       });
@@ -329,7 +345,8 @@
       alert('Gateway status updated: Disable Switch = ' + globalDisabled);
     }
 
-    setInterval(loadDashboard, 10000);
+    // Auto refresh every 15 seconds
+    setInterval(loadDashboard, 15000);
   </script>
 </body>
 </html>

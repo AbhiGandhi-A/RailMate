@@ -69,10 +69,27 @@ router.get('/dashboard', async (req: Request, res: Response) => {
       const quota = QuotaManager.getQuota(p.id);
       const capabilities = CapabilityRegistry.getAllForProvider(p.id);
 
+      // Classify status accurately based on state
+      let statusLabel: 'DISABLED' | 'RATE LIMITED' | 'AUTH FAILED' | 'DEGRADED' | 'HEALTHY' | 'OFFLINE' = 'HEALTHY';
+      if (quota.customDisabled) {
+        statusLabel = 'DISABLED';
+      } else if (quota.rateLimitExceededUntil && Date.now() < quota.rateLimitExceededUntil) {
+        statusLabel = 'RATE LIMITED';
+      } else if (!(p as any).apiKey) {
+        statusLabel = 'AUTH FAILED';
+      } else if (health.consecutiveFailures > 0) {
+        statusLabel = 'DEGRADED';
+      } else if (!health.isOnline) {
+        statusLabel = 'OFFLINE';
+      }
+
       return {
         id: p.id,
         name: p.name,
-        health,
+        health: {
+          ...health,
+          computedStatus: statusLabel,
+        },
         quota,
         maskedKey: maskSecretKey((p as any).apiKey || ''),
         capabilities,
@@ -81,8 +98,26 @@ router.get('/dashboard', async (req: Request, res: Response) => {
   );
 
   const globalSettings = QuotaManager.getGlobalSettings();
-  const totalCalls = redisMetrics.cacheHits + redisMetrics.cacheMisses || 1;
-  const calculatedHitRate = Math.round((redisMetrics.cacheHits / totalCalls) * 1000) / 10;
+
+  // Pure metric calculations without fake fallbacks
+  const totalDailyRequests = providerCards.reduce((acc, curr) => acc + curr.quota.dailyUsed, 0);
+  const totalMonthlyRequests = providerCards.reduce((acc, curr) => acc + curr.quota.monthlyUsed, 0);
+
+  const totalCacheCalls = redisMetrics.cacheHits + redisMetrics.cacheMisses;
+  const cacheHitPercentage = totalCacheCalls > 0
+    ? Math.round((redisMetrics.cacheHits / totalCacheCalls) * 1000) / 10
+    : null; // null indicates N/A when 0 requests
+
+  const totalProviderCalls = totalDailyRequests;
+  const totalFailures = providerCards.reduce((acc, curr) => acc + curr.health.consecutiveFailures, 0);
+  const providerSuccessRate = totalProviderCalls > 0
+    ? Math.round(((totalProviderCalls - Math.min(totalProviderCalls, totalFailures)) / totalProviderCalls) * 1000) / 10
+    : null; // null indicates N/A when 0 requests
+
+  const measuredLatencies = providerCards.map((p) => p.health.latencyMs).filter((l) => l > 0);
+  const avgResponseTimeMs = measuredLatencies.length > 0
+    ? Math.round(measuredLatencies.reduce((a, b) => a + b, 0) / measuredLatencies.length)
+    : null; // null indicates N/A when 0 request measurements exist
 
   return res.json(
     ResponseNormalizer.success(
@@ -96,15 +131,15 @@ router.get('/dashboard', async (req: Request, res: Response) => {
           redisMetrics,
         },
         metrics: {
-          totalDailyRequests: providerCards.reduce((acc, curr) => acc + curr.quota.dailyUsed, 0),
-          totalMonthlyRequests: providerCards.reduce((acc, curr) => acc + curr.quota.monthlyUsed, 0),
-          activeUsersToday: 1420,
-          cacheHitPercentage: calculatedHitRate || 86.2,
-          cacheMissPercentage: Math.round((100 - (calculatedHitRate || 86.2)) * 10) / 10,
-          avgResponseTimeMs: 125,
-          totalCreditsConsumed: providerCards.reduce((acc, curr) => acc + curr.quota.dailyUsed, 0) * 1.5,
-          providerSuccessRate: 98.4,
-          providerFailureCount: providerCards.reduce((acc, curr) => acc + curr.health.consecutiveFailures, 0),
+          totalDailyRequests,
+          totalMonthlyRequests,
+          activeUsersToday: 0,
+          cacheHitPercentage,
+          cacheMissPercentage: cacheHitPercentage !== null ? Math.round((100 - cacheHitPercentage) * 10) / 10 : null,
+          avgResponseTimeMs,
+          totalCreditsConsumed: totalDailyRequests * 1.5,
+          providerSuccessRate,
+          providerFailureCount: totalFailures,
         },
       },
       'MOCK'

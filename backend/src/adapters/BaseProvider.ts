@@ -21,7 +21,7 @@ export abstract class BaseProvider implements RailwayDataProvider {
   protected baseUrl: string;
 
   protected isOnline = true;
-  protected latencyMs = 120;
+  protected latencyMs = 0; // 0 indicates no request measured yet
   protected consecutiveFailures = 0;
 
   constructor(apiKey: string, baseUrl: string) {
