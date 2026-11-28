@@ -5,7 +5,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DirectionsRailway
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -17,6 +16,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.abhi.railmate.data.model.CoachInfo
 import com.abhi.railmate.data.repository.RailwayRepository
+import com.abhi.railmate.ui.components.EmptyStateView
+import com.abhi.railmate.ui.components.ErrorStateView
 import com.abhi.railmate.ui.components.LoadingView
 import com.abhi.railmate.ui.components.SourceMetadataHeader
 import kotlinx.coroutines.launch
@@ -25,22 +26,22 @@ import kotlinx.coroutines.launch
 fun CoachPositionScreen(
     repository: RailwayRepository = remember { RailwayRepository() }
 ) {
-    var trainNum by remember { mutableStateOf("12951") }
+    var trainNum by remember { mutableStateOf("") }
     var isLoading by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
     var responseData by remember { mutableStateOf<com.abhi.railmate.data.model.NormalizedResponse<com.abhi.railmate.data.model.CoachComposition>?>(null) }
     val scope = rememberCoroutineScope()
 
     fun fetchCoach() {
+        if (trainNum.isBlank()) return
         scope.launch {
             isLoading = true
+            errorMessage = null
             val result = repository.getCoachComposition(trainNum)
             isLoading = false
             result.onSuccess { responseData = it }
+                .onFailure { errorMessage = it.localizedMessage ?: "Failed to fetch coach position" }
         }
-    }
-
-    LaunchedEffect(Unit) {
-        fetchCoach()
     }
 
     Column(
@@ -64,12 +65,15 @@ fun CoachPositionScreen(
                 value = trainNum,
                 onValueChange = { trainNum = it },
                 label = { Text("Train Number") },
+                placeholder = { Text("e.g. 12951") },
+                singleLine = true,
                 modifier = Modifier.weight(1f)
             )
             Button(
                 onClick = { fetchCoach() },
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.align(Alignment.CenterVertically)
+                enabled = trainNum.isNotBlank(),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.align(Alignment.CenterVertically).height(56.dp)
             ) {
                 Icon(Icons.Default.Search, contentDescription = null)
             }
@@ -78,7 +82,9 @@ fun CoachPositionScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         if (isLoading) {
-            LoadingView("Fetching coach position data...")
+            LoadingView("Fetching coach position data for Train $trainNum...")
+        } else if (errorMessage != null) {
+            ErrorStateView(errorMessage = errorMessage!!, onRetry = { fetchCoach() })
         } else if (responseData != null) {
             val res = responseData!!
             SourceMetadataHeader(
@@ -108,7 +114,9 @@ fun CoachPositionScreen(
                         CoachBox(coach)
                     }
                 }
-            }
+            } ?: EmptyStateView("No Coach Data", "Coach position layout not available for $trainNum.")
+        } else {
+            EmptyStateView("Coach Composition", "Enter train number above to check coach order layout.")
         }
     }
 }

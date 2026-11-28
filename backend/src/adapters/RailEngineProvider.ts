@@ -32,7 +32,7 @@ export class RailEngineProvider extends BaseProvider {
           headers: { Authorization: `Bearer ${this.apiKey}` },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.success(this.mockStations(query), this.name, 'MOCK');
@@ -57,7 +57,7 @@ export class RailEngineProvider extends BaseProvider {
           headers: { Authorization: `Bearer ${this.apiKey}` },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {
       console.warn(`[RailEngineProvider] Live status API failed: ${e.message}`);
@@ -76,7 +76,7 @@ export class RailEngineProvider extends BaseProvider {
           headers: { Authorization: `Bearer ${this.apiKey}` },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.success(this.mockStationBoard(stationCode), this.name, 'MOCK');

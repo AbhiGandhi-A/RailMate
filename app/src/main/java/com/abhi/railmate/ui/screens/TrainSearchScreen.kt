@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -15,6 +16,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.abhi.railmate.data.model.Train
+import com.abhi.railmate.ui.components.EmptyStateView
+import com.abhi.railmate.ui.components.ErrorStateView
+import com.abhi.railmate.ui.components.LoadingView
 import com.abhi.railmate.ui.components.SourceMetadataHeader
 import com.abhi.railmate.ui.viewmodels.TrainSearchViewModel
 import com.abhi.railmate.ui.viewmodels.UiState
@@ -23,13 +27,9 @@ import com.abhi.railmate.ui.viewmodels.UiState
 fun TrainSearchScreen(
     viewModel: TrainSearchViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
-    var fromCode by remember { mutableStateOf("NDLS") }
-    var toCode by remember { mutableStateOf("HWH") }
+    var fromCode by remember { mutableStateOf("") }
+    var toCode by remember { mutableStateOf("") }
     val trainsState by viewModel.trainsBetweenState.collectAsState()
-
-    LaunchedEffect(Unit) {
-        viewModel.searchTrainsBetweenStations("NDLS", "HWH")
-    }
 
     Column(
         modifier = Modifier
@@ -46,52 +46,69 @@ fun TrainSearchScreen(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
                 value = fromCode,
-                onValueChange = { fromCode = it },
+                onValueChange = { fromCode = it.uppercase() },
                 label = { Text("From Station") },
+                placeholder = { Text("e.g. NDLS") },
+                singleLine = true,
                 modifier = Modifier.weight(1f)
             )
+
+            IconButton(onClick = {
+                val temp = fromCode
+                fromCode = toCode
+                toCode = temp
+            }) {
+                Icon(Icons.Default.SwapHoriz, contentDescription = "Swap Stations", tint = MaterialTheme.colorScheme.primary)
+            }
+
             OutlinedTextField(
                 value = toCode,
-                onValueChange = { toCode = it },
+                onValueChange = { toCode = it.uppercase() },
                 label = { Text("To Station") },
+                placeholder = { Text("e.g. HWH") },
+                singleLine = true,
                 modifier = Modifier.weight(1f)
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(12.dp))
         Button(
-            onClick = { viewModel.searchTrainsBetweenStations(fromCode, toCode) },
+            onClick = {
+                if (fromCode.isNotBlank() && toCode.isNotBlank()) {
+                    viewModel.searchTrainsBetweenStations(fromCode, toCode)
+                }
+            },
+            enabled = fromCode.isNotBlank() && toCode.isNotBlank(),
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(8.dp)
+            shape = RoundedCornerShape(10.dp)
         ) {
             Icon(Icons.Default.Search, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Find Trains")
+            Text("Find Trains", fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
         when (val state = trainsState) {
+            is UiState.Idle -> {
+                EmptyStateView(
+                    title = "Search Trains",
+                    subtitle = "Enter source and destination station codes above to find available trains."
+                )
+            }
             is UiState.Loading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+                LoadingView("Searching live trains between $fromCode and $toCode...")
             }
             is UiState.Error -> {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Error: ${state.message}",
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
+                ErrorStateView(
+                    errorMessage = state.message,
+                    onRetry = { viewModel.searchTrainsBetweenStations(fromCode, toCode) }
+                )
             }
             is UiState.Success -> {
                 val res = state.response
@@ -105,7 +122,7 @@ fun TrainSearchScreen(
 
                 val trains = res.data ?: emptyList()
                 if (trains.isEmpty()) {
-                    Text("No trains found between $fromCode and $toCode.")
+                    EmptyStateView("No Trains Found", "No active trains found between $fromCode and $toCode.")
                 } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         items(trains) { train ->
@@ -114,7 +131,6 @@ fun TrainSearchScreen(
                     }
                 }
             }
-            is UiState.Idle -> {}
         }
     }
 }
@@ -123,6 +139,7 @@ fun TrainSearchScreen(
 fun TrainCard(train: Train) {
     Card(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -135,20 +152,27 @@ fun TrainCard(train: Train) {
                     fontSize = 16.sp
                 )
             }
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text(text = "Dep: ${train.departureTime ?: "N/A"} (${train.sourceStationCode})")
-                Text(text = "Arr: ${train.arrivalTime ?: "N/A"} (${train.destinationStationCode})")
+                Column {
+                    Text(text = "Dep: ${train.departureTime ?: "N/A"}", fontWeight = FontWeight.Bold)
+                    Text(text = train.sourceStationName, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(text = "Arr: ${train.arrivalTime ?: "N/A"}", fontWeight = FontWeight.Bold)
+                    Text(text = train.destinationStationName, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             if (!train.classes.isNullOrEmpty()) {
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Classes: ${train.classes.joinToString(", ")}",
                     fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }

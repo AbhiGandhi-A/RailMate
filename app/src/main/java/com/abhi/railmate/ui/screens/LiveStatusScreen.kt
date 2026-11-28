@@ -17,6 +17,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.abhi.railmate.data.model.LiveTrainStatus
 import com.abhi.railmate.data.model.StationScheduleStatus
+import com.abhi.railmate.ui.components.EmptyStateView
+import com.abhi.railmate.ui.components.ErrorStateView
+import com.abhi.railmate.ui.components.LoadingView
 import com.abhi.railmate.ui.components.SourceMetadataHeader
 import com.abhi.railmate.ui.viewmodels.LiveStatusViewModel
 import com.abhi.railmate.ui.viewmodels.UiState
@@ -25,12 +28,8 @@ import com.abhi.railmate.ui.viewmodels.UiState
 fun LiveStatusScreen(
     viewModel: LiveStatusViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
-    var trainNum by remember { mutableStateOf("12951") }
+    var trainNum by remember { mutableStateOf("") }
     val liveState by viewModel.liveStatusState.collectAsState()
-
-    LaunchedEffect(Unit) {
-        viewModel.fetchLiveStatus("12951")
-    }
 
     Column(
         modifier = Modifier
@@ -52,13 +51,20 @@ fun LiveStatusScreen(
             OutlinedTextField(
                 value = trainNum,
                 onValueChange = { trainNum = it },
-                label = { Text("Enter Train Number") },
+                label = { Text("Train Number") },
+                placeholder = { Text("e.g. 12951") },
+                singleLine = true,
                 modifier = Modifier.weight(1f)
             )
             Button(
-                onClick = { viewModel.fetchLiveStatus(trainNum) },
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.align(Alignment.CenterVertically)
+                onClick = {
+                    if (trainNum.isNotBlank()) {
+                        viewModel.fetchLiveStatus(trainNum)
+                    }
+                },
+                enabled = trainNum.isNotBlank(),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.align(Alignment.CenterVertically).height(56.dp)
             ) {
                 Icon(Icons.Default.Search, contentDescription = null)
             }
@@ -67,22 +73,20 @@ fun LiveStatusScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         when (val state = liveState) {
+            is UiState.Idle -> {
+                EmptyStateView(
+                    title = "Check Live Running Status",
+                    subtitle = "Enter train number above to track live running status, delays & route schedule."
+                )
+            }
             is UiState.Loading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+                LoadingView("Fetching live running status for Train $trainNum...")
             }
             is UiState.Error -> {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Error: ${state.message}",
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
+                ErrorStateView(
+                    errorMessage = state.message,
+                    onRetry = { viewModel.fetchLiveStatus(trainNum) }
+                )
             }
             is UiState.Success -> {
                 val res = state.response
@@ -108,9 +112,8 @@ fun LiveStatusScreen(
                             StationTimelineRow(st, isCurrent = st.stationCode == liveData.currentStationCode)
                         }
                     }
-                }
+                } ?: EmptyStateView("No Live Data", "Unable to retrieve live running status for train $trainNum.")
             }
-            is UiState.Idle -> {}
         }
     }
 }
@@ -119,6 +122,7 @@ fun LiveStatusScreen(
 fun LiveStatusHeaderCard(live: LiveTrainStatus) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -128,14 +132,14 @@ fun LiveStatusHeaderCard(live: LiveTrainStatus) {
                 fontSize = 18.sp,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = live.statusMessage,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
                 color = if (live.delayMinutes > 0) Color(0xFFDC2626) else Color(0xFF16A34A)
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Current Station: ${live.currentStationName} (${live.currentStationCode})",
                 fontSize = 13.sp,
@@ -151,6 +155,7 @@ fun StationTimelineRow(st: StationScheduleStatus, isCurrent: Boolean) {
         colors = CardDefaults.cardColors(
             containerColor = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant
         ),
+        shape = RoundedCornerShape(10.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

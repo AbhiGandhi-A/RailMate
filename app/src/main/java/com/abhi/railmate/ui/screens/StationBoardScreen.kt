@@ -5,7 +5,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PinDrop
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,6 +15,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.abhi.railmate.data.model.StationBoardTrain
+import com.abhi.railmate.ui.components.EmptyStateView
+import com.abhi.railmate.ui.components.ErrorStateView
+import com.abhi.railmate.ui.components.LoadingView
 import com.abhi.railmate.ui.components.SourceMetadataHeader
 import com.abhi.railmate.ui.viewmodels.StationViewModel
 import com.abhi.railmate.ui.viewmodels.UiState
@@ -24,12 +26,8 @@ import com.abhi.railmate.ui.viewmodels.UiState
 fun StationBoardScreen(
     viewModel: StationViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
-    var stationCode by remember { mutableStateOf("NDLS") }
+    var stationCode by remember { mutableStateOf("") }
     val boardState by viewModel.stationBoardState.collectAsState()
-
-    LaunchedEffect(Unit) {
-        viewModel.fetchStationBoard("NDLS")
-    }
 
     Column(
         modifier = Modifier
@@ -37,7 +35,7 @@ fun StationBoardScreen(
             .padding(16.dp)
     ) {
         Text(
-            text = "Station Live Departure & Arrival Board",
+            text = "Station Live Departure Board",
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
@@ -50,14 +48,21 @@ fun StationBoardScreen(
         ) {
             OutlinedTextField(
                 value = stationCode,
-                onValueChange = { stationCode = it },
-                label = { Text("Station Code (e.g. NDLS)") },
+                onValueChange = { stationCode = it.uppercase() },
+                label = { Text("Station Code") },
+                placeholder = { Text("e.g. NDLS, HWH, CSMT") },
+                singleLine = true,
                 modifier = Modifier.weight(1f)
             )
             Button(
-                onClick = { viewModel.fetchStationBoard(stationCode) },
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.align(Alignment.CenterVertically)
+                onClick = {
+                    if (stationCode.isNotBlank()) {
+                        viewModel.fetchStationBoard(stationCode)
+                    }
+                },
+                enabled = stationCode.isNotBlank(),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.align(Alignment.CenterVertically).height(56.dp)
             ) {
                 Icon(Icons.Default.Search, contentDescription = null)
             }
@@ -66,22 +71,20 @@ fun StationBoardScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         when (val state = boardState) {
+            is UiState.Idle -> {
+                EmptyStateView(
+                    title = "Station Board",
+                    subtitle = "Enter station code above (e.g. NDLS, HWH) to check live arrivals and departures."
+                )
+            }
             is UiState.Loading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+                LoadingView("Fetching station board for $stationCode...")
             }
             is UiState.Error -> {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Error: ${state.message}",
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
+                ErrorStateView(
+                    errorMessage = state.message,
+                    onRetry = { viewModel.fetchStationBoard(stationCode) }
+                )
             }
             is UiState.Success -> {
                 val res = state.response
@@ -106,9 +109,8 @@ fun StationBoardScreen(
                             StationBoardTrainRow(train)
                         }
                     }
-                }
+                } ?: EmptyStateView("No Station Board Data", "No live trains currently listed for $stationCode.")
             }
-            is UiState.Idle -> {}
         }
     }
 }
@@ -117,6 +119,7 @@ fun StationBoardScreen(
 fun StationBoardTrainRow(train: StationBoardTrain) {
     Card(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(10.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

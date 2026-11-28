@@ -87,11 +87,7 @@ export class ProviderManager {
       const eligibleProviders = this.getEligibleProviders(endpoint);
 
       if (eligibleProviders.length === 0) {
-        // Fallback to mock provider if all providers are quota-exhausted or disabled
-        const mockProvider = this.providers.get('APISH') || new ApiShProvider();
-        const mockRes = await executor(mockProvider);
-        mockRes.freshness = 'FALLBACK_LIVE';
-        return mockRes;
+        return ResponseNormalizer.error<T>('No eligible active providers available for this endpoint.', 'NO_PROVIDERS_AVAILABLE');
       }
 
       let lastErrorResponse: NormalizedResponse<T> | null = null;

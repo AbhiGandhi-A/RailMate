@@ -47,7 +47,7 @@ export class IrctcDevProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.success(this.mockLiveStatus(trainNumber), this.name, 'MOCK');
@@ -60,7 +60,7 @@ export class IrctcDevProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {
       console.warn(`[IrctcDevProvider] PNR API error: ${e.message}`);

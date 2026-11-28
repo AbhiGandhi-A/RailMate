@@ -30,7 +30,7 @@ export class ApiShProvider extends BaseProvider {
         });
         QuotaManager.recordUsage(this.id, 1, headers);
         if (data && data.stations) {
-          return ResponseNormalizer.success(data.stations, this.name);
+          return ResponseNormalizer.success(data.stations, this.name, 'LIVE');
         }
       }
     } catch (e: any) {
@@ -47,7 +47,7 @@ export class ApiShProvider extends BaseProvider {
         });
         QuotaManager.recordUsage(this.id, 1, headers);
         if (data && data.trains) {
-          return ResponseNormalizer.success(data.trains, this.name);
+          return ResponseNormalizer.success(data.trains, this.name, 'LIVE');
         }
       }
     } catch (e: any) {
@@ -65,7 +65,7 @@ export class ApiShProvider extends BaseProvider {
         );
         QuotaManager.recordUsage(this.id, 1, headers);
         if (data && data.trains) {
-          return ResponseNormalizer.success(data.trains, this.name);
+          return ResponseNormalizer.success(data.trains, this.name, 'LIVE');
         }
       }
     } catch (e: any) {
@@ -81,7 +81,7 @@ export class ApiShProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.success(this.mockTrainSchedule(trainNumber), this.name, 'MOCK');
@@ -94,14 +94,13 @@ export class ApiShProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey },
         });
         QuotaManager.recordUsage(this.id, 2, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.success(this.mockLiveStatus(trainNumber), this.name, 'MOCK');
   }
 
   async getPnrStatus(pnrNumber: string): Promise<NormalizedResponse<PnrStatus>> {
-    // API.SH does not natively support PNR in starter plan
     return ResponseNormalizer.error('PNR Status not supported on API.SH starter plan.', 'UNSUPPORTED_ENDPOINT', this.name);
   }
 
@@ -112,7 +111,7 @@ export class ApiShProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey },
         });
         QuotaManager.recordUsage(this.id, 2, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.success(this.mockStationBoard(stationCode), this.name, 'MOCK');

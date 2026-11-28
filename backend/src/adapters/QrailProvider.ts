@@ -33,7 +33,7 @@ export class QrailProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.success(this.mockTrains('NDLS', 'PNBE'), this.name, 'MOCK');
@@ -47,7 +47,7 @@ export class QrailProvider extends BaseProvider {
           { headers: { 'x-api-key': this.apiKey } }
         );
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.success(this.mockTrains(from, to), this.name, 'MOCK');
@@ -60,7 +60,7 @@ export class QrailProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.success(this.mockTrainSchedule(trainNumber), this.name, 'MOCK');
@@ -77,7 +77,7 @@ export class QrailProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.success(this.mockPnrStatus(pnrNumber), this.name, 'MOCK');

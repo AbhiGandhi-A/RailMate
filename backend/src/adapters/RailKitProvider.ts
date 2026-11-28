@@ -49,7 +49,7 @@ export class RailKitProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {
       console.warn(`[RailKitProvider] PNR live request failed: ${e.message}`);
@@ -68,7 +68,7 @@ export class RailKitProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.success(this.mockCoachComposition(trainNumber), this.name, 'MOCK');
@@ -81,7 +81,7 @@ export class RailKitProvider extends BaseProvider {
           headers: { 'x-api-key': this.apiKey },
         });
         QuotaManager.recordUsage(this.id, 1, headers);
-        if (data) return ResponseNormalizer.success(data, this.name);
+        if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
     return ResponseNormalizer.success({ trainNumber, pastPunctuality: '94%', averageDelay: '8 mins' }, this.name, 'MOCK');

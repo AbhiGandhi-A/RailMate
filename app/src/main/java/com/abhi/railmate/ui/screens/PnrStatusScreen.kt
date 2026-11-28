@@ -17,6 +17,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.abhi.railmate.data.model.PnrPassenger
 import com.abhi.railmate.data.model.PnrStatus
+import com.abhi.railmate.ui.components.EmptyStateView
+import com.abhi.railmate.ui.components.ErrorStateView
+import com.abhi.railmate.ui.components.LoadingView
 import com.abhi.railmate.ui.components.SourceMetadataHeader
 import com.abhi.railmate.ui.viewmodels.PnrViewModel
 import com.abhi.railmate.ui.viewmodels.UiState
@@ -25,12 +28,8 @@ import com.abhi.railmate.ui.viewmodels.UiState
 fun PnrStatusScreen(
     viewModel: PnrViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
-    var pnrInput by remember { mutableStateOf("2837492019") }
+    var pnrInput by remember { mutableStateOf("") }
     val pnrState by viewModel.pnrState.collectAsState()
-
-    LaunchedEffect(Unit) {
-        viewModel.fetchPnrStatus("2837492019")
-    }
 
     Column(
         modifier = Modifier
@@ -38,7 +37,7 @@ fun PnrStatusScreen(
             .padding(16.dp)
     ) {
         Text(
-            text = "PNR Status Check",
+            text = "PNR Status Tracker",
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
@@ -52,13 +51,20 @@ fun PnrStatusScreen(
             OutlinedTextField(
                 value = pnrInput,
                 onValueChange = { pnrInput = it },
-                label = { Text("10-Digit PNR Number") },
+                label = { Text("PNR Number") },
+                placeholder = { Text("Enter 10-Digit PNR Number") },
+                singleLine = true,
                 modifier = Modifier.weight(1f)
             )
             Button(
-                onClick = { viewModel.fetchPnrStatus(pnrInput) },
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.align(Alignment.CenterVertically)
+                onClick = {
+                    if (pnrInput.isNotBlank()) {
+                        viewModel.fetchPnrStatus(pnrInput)
+                    }
+                },
+                enabled = pnrInput.length >= 10,
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.align(Alignment.CenterVertically).height(56.dp)
             ) {
                 Icon(Icons.Default.Search, contentDescription = null)
             }
@@ -67,22 +73,20 @@ fun PnrStatusScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         when (val state = pnrState) {
+            is UiState.Idle -> {
+                EmptyStateView(
+                    title = "Check PNR Status",
+                    subtitle = "Enter 10-digit PNR number above to retrieve live passenger booking, coach berth & chart status."
+                )
+            }
             is UiState.Loading -> {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
+                LoadingView("Retrieving live PNR status for $pnrInput...")
             }
             is UiState.Error -> {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = "Error: ${state.message}",
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(16.dp)
-                    )
-                }
+                ErrorStateView(
+                    errorMessage = state.message,
+                    onRetry = { viewModel.fetchPnrStatus(pnrInput) }
+                )
             }
             is UiState.Success -> {
                 val res = state.response
@@ -108,9 +112,8 @@ fun PnrStatusScreen(
                             PassengerCard(pass)
                         }
                     }
-                }
+                } ?: EmptyStateView("PNR Not Found", "Unable to retrieve status for PNR $pnrInput.")
             }
-            is UiState.Idle -> {}
         }
     }
 }
@@ -119,6 +122,7 @@ fun PnrStatusScreen(
 fun PnrSummaryCard(pnr: PnrStatus) {
     Card(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -135,9 +139,10 @@ fun PnrSummaryCard(pnr: PnrStatus) {
             Text(text = "Train: ${pnr.trainNumber} - ${pnr.trainName}")
             Text(text = "Date of Journey: ${pnr.dateOfJourney}")
             Text(text = "From: ${pnr.fromStationName} -> To: ${pnr.toStationName}")
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Chart Status: ${if (pnr.chartPrepared) "CHART PREPARED" else "CHART NOT PREPARED"}",
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 color = if (pnr.chartPrepared) Color(0xFF16A34A) else Color(0xFFD97706)
             )
         }
@@ -148,6 +153,7 @@ fun PnrSummaryCard(pnr: PnrStatus) {
 fun PassengerCard(pass: PnrPassenger) {
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        shape = RoundedCornerShape(10.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(

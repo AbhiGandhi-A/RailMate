@@ -24,15 +24,6 @@ fun SavedTripsScreen() {
     val manager = remember { SavedTripsManager(context) }
     var trips by remember { mutableStateOf(manager.getAllSavedTrips()) }
 
-    // Populate initial sample bookmarks if empty
-    LaunchedEffect(Unit) {
-        if (trips.isEmpty()) {
-            manager.saveItem("pnr_2837492019", "PNR: 2837492019", "MUMBAI RAJDHANI - 05 Dec 2026", "PNR")
-            manager.saveItem("train_12951", "12951 - MUMBAI RAJDHANI", "NDLS to MMCT Daily", "TRAIN")
-            trips = manager.getAllSavedTrips()
-        }
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
