@@ -29,7 +29,7 @@
 
     /* Login Modal */
     #loginModal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.95); display: flex; justify-content: center; align-items: center; z-index: 999; }
-    .login-box { background: var(--card-bg); border: 1px solid var(--border); padding: 32px; border-radius: 16px; width: 100%; max-width: 400px; }
+    .login-box { background: var(--card-bg); border: 1px solid var(--border); padding: 32px; border-radius: 16px; width: 100%; max-width: 420px; }
     .login-box h2 { color: var(--accent); margin-bottom: 16px; text-align: center; }
     .login-box label { display: block; margin-top: 12px; font-size: 14px; color: var(--text-muted); }
     .login-box input { width: 100%; background: #0f172a; border: 1px solid var(--border); color: #fff; padding: 10px 14px; border-radius: 8px; margin-top: 6px; }
@@ -68,8 +68,8 @@
   <div id="loginModal">
     <div class="login-box">
       <h2>RailMate Admin Login</h2>
-      <label for="backendUrl">Backend Gateway URL</label>
-      <input type="text" id="backendUrl" value="">
+      <label for="backendUrl">Backend Gateway URL (Render Service)</label>
+      <input type="text" id="backendUrl" value="" placeholder="https://railmate-ey5m.onrender.com">
       <label for="adminUsername">Username</label>
       <input type="text" id="adminUsername" value="admin">
       <label for="adminPassword">Password</label>
@@ -142,7 +142,13 @@
 
   <script>
     let authToken = localStorage.getItem('railmate_admin_token') || '';
-    let backendApiUrl = localStorage.getItem('railmate_backend_url') || window.location.origin;
+    let defaultBackendUrl = window.location.hostname.includes('vercel.app') ? 'https://railmate-ey5m.onrender.com' : window.location.origin;
+    let backendApiUrl = localStorage.getItem('railmate_backend_url') || defaultBackendUrl;
+
+    if (backendApiUrl.includes('vercel.app')) {
+      backendApiUrl = 'https://railmate-ey5m.onrender.com';
+    }
+
     let providerChartInst = null;
     let cacheChartInst = null;
 
@@ -179,7 +185,7 @@
           errEl.style.display = 'block';
         }
       } catch (err) {
-        errEl.innerText = 'Connection error to backend gateway.';
+        errEl.innerText = 'Connection error to backend gateway (' + backendApiUrl + '). Check URL.';
         errEl.style.display = 'block';
       }
     }
