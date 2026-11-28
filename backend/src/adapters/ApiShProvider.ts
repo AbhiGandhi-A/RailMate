@@ -34,9 +34,9 @@ export class ApiShProvider extends BaseProvider {
         }
       }
     } catch (e: any) {
-      console.warn(`[ApiShProvider] Live API call failed, using normalized mock fallback: ${e.message}`);
+      console.warn(`[ApiShProvider] Station search failed: ${e.message}`);
     }
-    return ResponseNormalizer.success(this.mockStations(query), this.name, 'MOCK');
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async searchTrains(query: string): Promise<NormalizedResponse<Train[]>> {
@@ -51,9 +51,9 @@ export class ApiShProvider extends BaseProvider {
         }
       }
     } catch (e: any) {
-      console.warn(`[ApiShProvider] Train search live call failed: ${e.message}`);
+      console.warn(`[ApiShProvider] Train search failed: ${e.message}`);
     }
-    return ResponseNormalizer.success(this.mockTrains('NDLS', 'HWH'), this.name, 'MOCK');
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async getTrainsBetweenStations(from: string, to: string, date?: string): Promise<NormalizedResponse<Train[]>> {
@@ -69,9 +69,9 @@ export class ApiShProvider extends BaseProvider {
         }
       }
     } catch (e: any) {
-      console.warn(`[ApiShProvider] Trains between live call failed: ${e.message}`);
+      console.warn(`[ApiShProvider] Trains between failed: ${e.message}`);
     }
-    return ResponseNormalizer.success(this.mockTrains(from, to), this.name, 'MOCK');
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async getTrainSchedule(trainNumber: string): Promise<NormalizedResponse<TrainSchedule>> {
@@ -84,7 +84,7 @@ export class ApiShProvider extends BaseProvider {
         if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
-    return ResponseNormalizer.success(this.mockTrainSchedule(trainNumber), this.name, 'MOCK');
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async getLiveTrainStatus(trainNumber: string, date?: string): Promise<NormalizedResponse<LiveTrainStatus>> {
@@ -97,7 +97,7 @@ export class ApiShProvider extends BaseProvider {
         if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
-    return ResponseNormalizer.success(this.mockLiveStatus(trainNumber), this.name, 'MOCK');
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async getPnrStatus(pnrNumber: string): Promise<NormalizedResponse<PnrStatus>> {
@@ -114,7 +114,7 @@ export class ApiShProvider extends BaseProvider {
         if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
-    return ResponseNormalizer.success(this.mockStationBoard(stationCode), this.name, 'MOCK');
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async getCoachComposition(trainNumber: string): Promise<NormalizedResponse<CoachComposition>> {

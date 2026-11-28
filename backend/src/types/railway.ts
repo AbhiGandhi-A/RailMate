@@ -1,6 +1,6 @@
 export type ProviderId = 'APISH' | 'RAILKIT' | 'RAILRADAR' | 'RAILENGINE' | 'QRAIL' | 'IRCTCDEV';
 
-export type ProviderName = 'API.SH' | 'RailKit' | 'RailRadar' | 'RailEngine' | 'Qrail' | 'IRCTC.dev' | 'CACHE' | 'MOCK';
+export type ProviderName = 'API.SH' | 'RailKit' | 'RailRadar' | 'RailEngine' | 'Qrail' | 'IRCTC.dev' | 'CACHE';
 
 export type EndpointFeature =
   | 'STATION_SEARCH'
@@ -19,11 +19,11 @@ export type EndpointFeature =
 export interface NormalizedResponse<T = any> {
   success: boolean;
   data: T | null;
-  source: ProviderName;
+  source: ProviderName | null;
   fetchedAt: string;
   lastUpdated: string;
   isCached: boolean;
-  freshness: 'LIVE' | 'STALE' | 'FALLBACK_LIVE' | 'CACHED' | 'MOCK';
+  freshness: 'LIVE' | 'STALE' | 'FALLBACK_LIVE' | 'CACHED' | 'UNAVAILABLE';
   errorCode?: string;
   errorMessage?: string;
 }
@@ -124,8 +124,8 @@ export interface StationBoard {
 
 export interface CoachInfo {
   position: number;
-  code: string; // e.g., "ENG", "GEN", "SL", "B1", "A1", "H1"
-  name: string; // e.g., "Third AC", "Sleeper"
+  code: string;
+  name: string;
 }
 
 export interface CoachComposition {

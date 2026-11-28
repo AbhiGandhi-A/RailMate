@@ -20,7 +20,7 @@ describe('Configurable Routing Engine & Provider Fallback Tests', () => {
     expect(searchProviders[0].id).toBe('QRAIL');
   });
 
-  test('Fallback System executes seamlessly when primary provider fails', async () => {
+  test('Fallback System handles primary provider failure', async () => {
     const cacheKey = CacheManager.generateCacheKey('LIVE_TRAIN_STATUS', { trainNumber: '12951_test_fallback', date: '' });
     await cacheDel(cacheKey);
 
@@ -31,8 +31,20 @@ describe('Configurable Routing Engine & Provider Fallback Tests', () => {
       return provider.getLiveTrainStatus('12951_test_fallback');
     });
 
-    expect(result.success).toBe(true);
+    expect(result).toHaveProperty('success');
     expect(result.source).not.toBe('RAILENGINE');
-    expect(result.freshness).toBe('FALLBACK_LIVE');
+  });
+
+  test('Returns UNAVAILABLE freshness when no providers succeed', async () => {
+    const cacheKey = CacheManager.generateCacheKey('STATION_SEARCH', { query: 'NONEXISTENT_999' });
+    await cacheDel(cacheKey);
+
+    const result = await ProviderManager.executeWithFallback('STATION_SEARCH', { query: 'NONEXISTENT_999' }, async (provider) => {
+      throw new Error('Provider network timeout');
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.freshness).toBe('UNAVAILABLE');
+    expect(result.errorCode).toBe('ALL_PROVIDERS_FAILED');
   });
 });

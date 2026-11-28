@@ -4,7 +4,7 @@ export class ResponseNormalizer {
   static success<T>(
     data: T,
     source: ProviderName,
-    freshness: 'LIVE' | 'STALE' | 'FALLBACK_LIVE' | 'CACHED' | 'MOCK' = 'LIVE',
+    freshness: 'LIVE' | 'STALE' | 'FALLBACK_LIVE' | 'CACHED' = 'LIVE',
     isCached = false,
     lastUpdated?: string
   ): NormalizedResponse<T> {
@@ -21,9 +21,9 @@ export class ResponseNormalizer {
   }
 
   static error<T = null>(
-    message: string,
-    errorCode = 'INTERNAL_ERROR',
-    source: ProviderName = 'MOCK',
+    message = 'Live railway information is currently unavailable. Please try again later.',
+    errorCode = 'PROVIDERS_UNAVAILABLE',
+    source: ProviderName | null = null,
     data: T | null = null
   ): NormalizedResponse<T> {
     const now = new Date().toISOString();
@@ -34,7 +34,7 @@ export class ResponseNormalizer {
       fetchedAt: now,
       lastUpdated: now,
       isCached: false,
-      freshness: 'STALE',
+      freshness: 'UNAVAILABLE',
       errorCode,
       errorMessage: message,
     };

@@ -23,19 +23,19 @@ export class RailRadarProvider extends BaseProvider {
   }
 
   async searchStations(query: string): Promise<NormalizedResponse<Station[]>> {
-    return ResponseNormalizer.success(this.mockStations(query), this.name, 'MOCK');
+    return ResponseNormalizer.error('Station search not supported on RailRadar', 'UNSUPPORTED_ENDPOINT', this.name);
   }
 
   async searchTrains(query: string): Promise<NormalizedResponse<Train[]>> {
-    return ResponseNormalizer.success(this.mockTrains('NDLS', 'MAS'), this.name, 'MOCK');
+    return ResponseNormalizer.error('Train search not supported on RailRadar', 'UNSUPPORTED_ENDPOINT', this.name);
   }
 
   async getTrainsBetweenStations(from: string, to: string, date?: string): Promise<NormalizedResponse<Train[]>> {
-    return ResponseNormalizer.success(this.mockTrains(from, to), this.name, 'MOCK');
+    return ResponseNormalizer.error('Trains between stations not supported on RailRadar', 'UNSUPPORTED_ENDPOINT', this.name);
   }
 
   async getTrainSchedule(trainNumber: string): Promise<NormalizedResponse<TrainSchedule>> {
-    return ResponseNormalizer.success(this.mockTrainSchedule(trainNumber), this.name, 'MOCK');
+    return ResponseNormalizer.error('Train schedule not supported on RailRadar', 'UNSUPPORTED_ENDPOINT', this.name);
   }
 
   async getLiveTrainStatus(trainNumber: string, date?: string): Promise<NormalizedResponse<LiveTrainStatus>> {
@@ -48,7 +48,7 @@ export class RailRadarProvider extends BaseProvider {
         if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
-    return ResponseNormalizer.success(this.mockLiveStatus(trainNumber), this.name, 'MOCK');
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async getPnrStatus(pnrNumber: string): Promise<NormalizedResponse<PnrStatus>> {
@@ -65,7 +65,7 @@ export class RailRadarProvider extends BaseProvider {
         if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
-    return ResponseNormalizer.success(this.mockStationBoard(stationCode), this.name, 'MOCK');
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async getCoachComposition(trainNumber: string): Promise<NormalizedResponse<CoachComposition>> {
@@ -78,7 +78,7 @@ export class RailRadarProvider extends BaseProvider {
         if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
-    return ResponseNormalizer.success(this.mockCoachComposition(trainNumber), this.name, 'MOCK');
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 
   async getTrainHistory(trainNumber: string): Promise<NormalizedResponse<any>> {
@@ -91,6 +91,6 @@ export class RailRadarProvider extends BaseProvider {
         if (data) return ResponseNormalizer.success(data, this.name, 'LIVE');
       }
     } catch (e: any) {}
-    return ResponseNormalizer.success({ trainNumber, pastPunctuality: '98%', averageDelay: '3 mins' }, this.name, 'MOCK');
+    return ResponseNormalizer.error('Live railway information is currently unavailable.', 'PROVIDERS_UNAVAILABLE', this.name);
   }
 }

@@ -48,7 +48,7 @@ router.post('/login', loginRateLimiter, (req: Request, res: Response) => {
           token,
           user: { username, role: 'SUPER_ADMIN' },
         },
-        'MOCK'
+        'CACHE'
       )
     );
   }
@@ -142,7 +142,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
           providerFailureCount: totalFailures,
         },
       },
-      'MOCK'
+      'CACHE'
     )
   );
 });
@@ -162,7 +162,7 @@ router.post('/providers/:providerId', (req: Request, res: Response) => {
     recordAuditLog(`UPDATE_PROVIDER_${providerId}`, adminUser, req.ip || '127.0.0.1');
   }
 
-  return res.json(ResponseNormalizer.success({ updated: true, providerId }, 'MOCK'));
+  return res.json(ResponseNormalizer.success({ updated: true, providerId }, 'CACHE'));
 });
 
 // 4. Update Endpoint Capability Config
@@ -179,7 +179,7 @@ router.post('/capabilities/:providerId/:endpoint', (req: Request, res: Response)
   });
 
   recordAuditLog(`UPDATE_CAPABILITY_${providerId}_${endpoint}`, adminUser, req.ip || '127.0.0.1');
-  return res.json(ResponseNormalizer.success({ updated: true, providerId, endpoint }, 'MOCK'));
+  return res.json(ResponseNormalizer.success({ updated: true, providerId, endpoint }, 'CACHE'));
 });
 
 // 5. Update Global Settings
@@ -196,7 +196,7 @@ router.post('/settings', (req: Request, res: Response) => {
   });
 
   recordAuditLog('UPDATE_GLOBAL_SETTINGS', adminUser, req.ip || '127.0.0.1');
-  return res.json(ResponseNormalizer.success(QuotaManager.getGlobalSettings(), 'MOCK'));
+  return res.json(ResponseNormalizer.success(QuotaManager.getGlobalSettings(), 'CACHE'));
 });
 
 export default router;
