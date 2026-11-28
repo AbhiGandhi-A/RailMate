@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -35,8 +37,7 @@ enum class RailMateTab(val title: String) {
     COACH("Coach Order"),
     SAVED("Saved Trips"),
     ALERTS("Alerts"),
-    SETTINGS("Settings"),
-    GATEWAY_MONITOR("Backend Gateway")
+    SETTINGS("Settings")
 }
 
 @Composable
@@ -72,10 +73,10 @@ fun MainRailMateApp() {
                     label = { Text("PNR") }
                 )
                 NavigationBarItem(
-                    selected = selectedTab == RailMateTab.GATEWAY_MONITOR,
-                    onClick = { selectedTab = RailMateTab.GATEWAY_MONITOR },
-                    icon = { Icon(Icons.Default.Dns, contentDescription = null) },
-                    label = { Text("Gateway") }
+                    selected = selectedTab == RailMateTab.SAVED,
+                    onClick = { selectedTab = RailMateTab.SAVED },
+                    icon = { Icon(Icons.Default.Bookmark, contentDescription = null) },
+                    label = { Text("Saved") }
                 )
             }
         }
@@ -86,19 +87,26 @@ fun MainRailMateApp() {
                 .padding(innerPadding),
             color = MaterialTheme.colorScheme.background
         ) {
-            when (selectedTab) {
-                RailMateTab.HOME -> HomeDashboardScreen(onNavigateTab = { tabName ->
-                    selectedTab = RailMateTab.valueOf(tabName)
-                })
-                RailMateTab.TRAINS -> TrainSearchScreen()
-                RailMateTab.LIVE_STATUS -> LiveStatusScreen()
-                RailMateTab.PNR -> PnrStatusScreen()
-                RailMateTab.STATION_BOARD -> StationBoardScreen()
-                RailMateTab.COACH -> CoachPositionScreen()
-                RailMateTab.SAVED -> SavedTripsScreen()
-                RailMateTab.ALERTS -> AlertsScreen()
-                RailMateTab.SETTINGS -> SettingsScreen()
-                RailMateTab.GATEWAY_MONITOR -> GatewayMonitorScreen()
+            Crossfade(
+                targetState = selectedTab,
+                animationSpec = tween(durationMillis = 200),
+                label = "TabTransition"
+            ) { tab ->
+                when (tab) {
+                    RailMateTab.HOME -> HomeDashboardScreen(onNavigateTab = { tabName ->
+                        try {
+                            selectedTab = RailMateTab.valueOf(tabName)
+                        } catch (_: Exception) {}
+                    })
+                    RailMateTab.TRAINS -> TrainSearchScreen()
+                    RailMateTab.LIVE_STATUS -> LiveStatusScreen()
+                    RailMateTab.PNR -> PnrStatusScreen()
+                    RailMateTab.STATION_BOARD -> StationBoardScreen()
+                    RailMateTab.COACH -> CoachPositionScreen()
+                    RailMateTab.SAVED -> SavedTripsScreen()
+                    RailMateTab.ALERTS -> AlertsScreen()
+                    RailMateTab.SETTINGS -> SettingsScreen()
+                }
             }
         }
     }
