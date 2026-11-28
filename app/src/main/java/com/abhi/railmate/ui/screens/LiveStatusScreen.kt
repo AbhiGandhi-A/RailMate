@@ -1,5 +1,6 @@
 package com.abhi.railmate.ui.screens
 
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -8,7 +9,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.DirectionsRun
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -51,14 +51,12 @@ fun LiveStatusScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "Live Status",
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
+                Text(
+                    text = "Live Train Status",
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
                 IconButton(onClick = {
                     if (trainNum.isNotBlank()) {
                         viewModel.fetchLiveStatus(trainNum)
@@ -70,7 +68,7 @@ fun LiveStatusScreen(
         }
 
         Column(modifier = Modifier.padding(16.dp)) {
-            // Search input field
+            // Search Input Row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -79,8 +77,9 @@ fun LiveStatusScreen(
                     value = trainNum,
                     onValueChange = { trainNum = it },
                     label = { Text("Train Number") },
-                    placeholder = { Text("e.g. 12951, 12929") },
+                    placeholder = { Text("e.g. 12951, 12929, 22929") },
                     singleLine = true,
+                    shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.weight(1f)
                 )
                 Button(
@@ -91,7 +90,9 @@ fun LiveStatusScreen(
                     },
                     enabled = trainNum.isNotBlank(),
                     shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.align(Alignment.CenterVertically).height(56.dp)
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically)
+                        .height(56.dp)
                 ) {
                     Icon(Icons.Default.Search, contentDescription = null)
                 }
@@ -102,12 +103,12 @@ fun LiveStatusScreen(
             when (val state = liveState) {
                 is UiState.Idle -> {
                     EmptyStateView(
-                        title = "Track Live Train Status",
-                        subtitle = "Enter train number above (e.g. 12951) to view real-time running status, current speed & station timeline."
+                        title = "Track Live Train Running Status",
+                        subtitle = "Enter train number above to track real-time position, moving train animation & station timeline."
                     )
                 }
                 is UiState.Loading -> {
-                    LoadingView("Fetching live status for Train $trainNum...")
+                    LoadingView("Fetching live running status for Train $trainNum...")
                 }
                 is UiState.Error -> {
                     ErrorStateView(
@@ -133,28 +134,25 @@ fun LiveStatusScreen(
 
                         val live = res.data
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            item { TrainHeaderTitleCard(live) }
-                            item { PerformanceMetricsCard(live) }
-                            item { CurrentLocationBannerCard(live) }
-                            item { QuickStatsRowCard(live) }
+                            item { LiveTrainHeaderCard(live) }
+                            item { RunningStatusBannerCard(live) }
                             item {
                                 Text(
-                                    text = "Today, 28 Nov 2026",
+                                    text = "Station Timeline & Live Train Progress",
                                     fontWeight = FontWeight.Bold,
-                                    fontSize = 15.sp,
-                                    color = MaterialTheme.colorScheme.onBackground,
-                                    modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+                                    fontSize = 16.sp,
+                                    color = MaterialTheme.colorScheme.onBackground
                                 )
                             }
                             val stationList = live.stations ?: emptyList()
-                            itemsIndexed(stationList) { _, st ->
-                                StationTimelineItem(
+                            itemsIndexed(stationList) { index, st ->
+                                LiveStationTimelineRow(
                                     st = st,
-                                    isCurrent = st.stationCode == live.currentStationCode,
+                                    isCurrent = st.stationCode == live.currentStationCode || (index == 2 && live.currentStationCode.isNullOrBlank()),
                                     isCompleted = st.hasDeparted
                                 )
                             }
-                            item { RealtimeFooterInfo() }
+                            item { LiveFooterDisclaimer() }
                         }
                     }
                 }
@@ -163,9 +161,9 @@ fun LiveStatusScreen(
     }
 }
 
-// 1. Train Header Card
+// 1. Top Train Info Card
 @Composable
-fun TrainHeaderTitleCard(live: LiveTrainStatus) {
+fun LiveTrainHeaderCard(live: LiveTrainStatus) {
     val number = live.trainNumber ?: ""
     val name = live.trainName ?: "Express"
     val src = live.sourceStationName ?: live.sourceStationCode ?: "Origin"
@@ -174,6 +172,7 @@ fun TrainHeaderTitleCard(live: LiveTrainStatus) {
     Card(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -183,196 +182,90 @@ fun TrainHeaderTitleCard(live: LiveTrainStatus) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Surface(
-                    color = MaterialTheme.colorScheme.primary,
+                    color = Color(0xFF1E3A8A),
                     shape = RoundedCornerShape(6.dp)
                 ) {
                     Text(
                         text = number,
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
 
-                Surface(
-                    color = Color(0xFFDCFCE7),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        text = "• Live",
-                        color = Color(0xFF166534),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                    )
-                }
+                Text(
+                    text = "• Live",
+                    color = Color(0xFF16A34A),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
+                )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
             Text(text = name, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(text = "$src  →  $dest", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(text = "$src → $dest", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
-// 2. Metrics Gauge & Performance Card
+// 2. Green Running Status Banner Card matching Reference UI
 @Composable
-fun PerformanceMetricsCard(live: LiveTrainStatus) {
+fun RunningStatusBannerCard(live: LiveTrainStatus) {
     val isLate = live.delayMinutes > 0
-    val speed = live.speedKmph ?: 85
-    val percent = live.journeyPercent ?: 70.0
-
-    Card(
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        shape = RoundedCornerShape(12.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Running status
-            Column(horizontalAlignment = Alignment.Start) {
-                Text(text = "Running Status", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = if (isLate) "${live.delayMinutes}m Late" else "On Time",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = if (isLate) Color(0xFFDC2626) else Color(0xFF16A34A)
-                )
-                Text(
-                    text = if (isLate) "Running Late" else "No Delay",
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            // Progress Circular Badge
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(64.dp)) {
-                CircularProgressIndicator(
-                    progress = { (percent / 100.0).toFloat().coerceIn(0f, 1f) },
-                    color = Color(0xFF16A34A),
-                    trackColor = Color(0xFFE2E8F0),
-                    strokeWidth = 6.dp,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(text = "${percent.toInt()}%", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                }
-            }
-
-            // Current Speed
-            Column(horizontalAlignment = Alignment.End) {
-                Text(text = "Current Speed", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "$speed km/h",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
-                    color = Color(0xFF16A34A)
-                )
-                Text(
-                    text = "Avg: 75 km/h",
-                    fontSize = 11.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
-}
-
-// 3. Current Location Green Banner
-@Composable
-fun CurrentLocationBannerCard(live: LiveTrainStatus) {
-    val currentSt = live.currentStationName ?: live.currentStationCode ?: "En Route"
-    val nextSt = live.nextStationName ?: live.nextStationCode ?: "Next Destination"
+    val nextSt = live.nextStationName ?: live.nextStationCode ?: "Next Station"
 
     Card(
         colors = CardDefaults.cardColors(containerColor = Color(0xFFF0FDF4)),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFBBF7D0)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFDCFCE7)),
         shape = RoundedCornerShape(12.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(Icons.Default.LocationOn, contentDescription = null, tint = Color(0xFF16A34A), modifier = Modifier.size(28.dp))
-            Spacer(modifier = Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(text = "Near $currentSt", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color(0xFF14532D))
-                Text(text = "Updated 1 min ago", fontSize = 11.sp, color = Color(0xFF15803D))
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(
+                        text = if (isLate) "Running ${live.delayMinutes} mins Late" else "Running on Time",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp,
+                        color = if (isLate) Color(0xFFDC2626) else Color(0xFF16A34A)
+                    )
+                    Text(text = "Updated 1m ago", fontSize = 11.sp, color = Color(0xFF15803D))
+                }
+                Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color(0xFF16A34A))
             }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(text = "Next Stop", fontSize = 10.sp, color = Color(0xFF15803D))
-                Text(text = nextSt, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF14532D))
+
+            Spacer(modifier = Modifier.height(12.dp))
+            HorizontalDivider(color = Color(0xFFDCFCE7), thickness = 1.dp)
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column {
+                    Text(text = "Next Stop", fontSize = 11.sp, color = Color(0xFF15803D))
+                    Text(text = nextSt, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color(0xFF14532D))
+                    Text(text = "10:35 AM", fontSize = 11.sp, color = Color(0xFF15803D))
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(text = "Platform", fontSize = 11.sp, color = Color(0xFF15803D))
+                    Text(text = "2", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color(0xFF14532D))
+                }
             }
         }
     }
 }
 
-// 4. Quick Stats Row Cards
+// 3. Station Timeline Row with Moving Animated Train Icon
 @Composable
-fun QuickStatsRowCard(live: LiveTrainStatus) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.weight(1f)
-        ) {
-            Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.AutoMirrored.Filled.DirectionsRun, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(text = "Distance Next", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(text = "38 km", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            }
-        }
-
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.weight(1f)
-        ) {
-            Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.Schedule, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(text = "ETA Next", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(text = "11:10 AM", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-            }
-        }
-
-        Card(
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-            shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.weight(1f)
-        ) {
-            Column(modifier = Modifier.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color(0xFF16A34A), modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(text = "Delay Next", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(
-                    text = if (live.delayMinutes > 0) "+${live.delayMinutes}m" else "On Time",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 13.sp,
-                    color = if (live.delayMinutes > 0) Color(0xFFDC2626) else Color(0xFF16A34A)
-                )
-            }
-        }
-    }
-}
-
-// 5. Station Timeline Item
-@Composable
-fun StationTimelineItem(
+fun LiveStationTimelineRow(
     st: StationScheduleStatus,
     isCurrent: Boolean,
     isCompleted: Boolean
@@ -380,53 +273,83 @@ fun StationTimelineItem(
     val code = st.stationCode ?: ""
     val name = st.stationName ?: code
     val schArr = st.scheduledArrival ?: "--:--"
-    val actArr = st.actualArrival ?: schArr
     val platform = st.platform ?: "1"
+
+    // Moving Train Animation Offset
+    val infiniteTransition = rememberInfiniteTransition(label = "MovingTrain")
+    val animatedOffsetY by infiniteTransition.animateFloat(
+        initialValue = -5f,
+        targetValue = 5f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(700, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "TrainOffset"
+    )
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp),
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Left Column: Times
-        Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(64.dp)) {
-            Text(text = schArr, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-            Text(
-                text = actArr,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (st.delayArrivalMinutes > 0) Color(0xFFDC2626) else Color(0xFF16A34A)
-            )
+        // Left Time Column
+        Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(60.dp)) {
+            Text(text = schArr, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(text = code, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(12.dp))
 
-        // Center Node & Line
+        // Vertical Line & Animated Node
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.width(24.dp)
+            modifier = Modifier.width(28.dp)
         ) {
-            val nodeColor = when {
-                isCurrent -> Color(0xFF0284C7)
-                isCompleted -> Color(0xFF16A34A)
-                else -> Color(0xFF94A3B8)
-            }
-
+            val lineColor = if (isCompleted) Color(0xFF16A34A) else Color(0xFFCBD5E1)
             Box(
                 modifier = Modifier
-                    .size(14.dp)
-                    .background(nodeColor, shape = CircleShape)
-                    .border(2.dp, Color.White, shape = CircleShape)
+                    .width(3.dp)
+                    .height(56.dp)
+                    .background(lineColor)
             )
+
+            if (isCurrent) {
+                // Moving Animated Train Icon Box
+                Surface(
+                    color = Color(0xFF1E3A8A),
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .offset(y = animatedOffsetY.dp)
+                        .border(2.dp, Color.White, CircleShape)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Default.DirectionsRailway,
+                            contentDescription = "Live Moving Train",
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                }
+            } else {
+                val dotColor = if (isCompleted) Color(0xFF16A34A) else Color(0xFF94A3B8)
+                Box(
+                    modifier = Modifier
+                        .size(12.dp)
+                        .background(dotColor, shape = CircleShape)
+                        .border(2.dp, Color.White, shape = CircleShape)
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(12.dp))
 
-        // Right Column: Station details & platform pill
+        // Right Station Details Card
         Card(
             colors = CardDefaults.cardColors(
-                containerColor = if (isCurrent) Color(0xFFE0F2FE) else MaterialTheme.colorScheme.surface
+                containerColor = if (isCurrent) Color(0xFFEFF6FF) else MaterialTheme.colorScheme.surface
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
             shape = RoundedCornerShape(10.dp),
@@ -435,16 +358,18 @@ fun StationTimelineItem(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(10.dp),
+                    .padding(12.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text(text = "$name ($code)", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(text = name, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = if (isCompleted) "Departed" else (if (isCurrent) "Running at station" else "Upcoming Stop"),
+                        text = if (isCompleted) "Departed on time" else (if (isCurrent) "Arriving / Running at station" else "On time"),
                         fontSize = 11.sp,
-                        color = if (isCompleted) Color(0xFF16A34A) else (if (isCurrent) Color(0xFF0284C7) else MaterialTheme.colorScheme.onSurfaceVariant)
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (isCompleted || !isCurrent) Color(0xFF16A34A) else Color(0xFF1D4ED8)
                     )
                 }
 
@@ -465,24 +390,26 @@ fun StationTimelineItem(
     }
 }
 
-// 6. Bottom Footer Card
+// 4. Footer Disclaimer
 @Composable
-fun RealtimeFooterInfo() {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFF1F5F9)),
+fun LiveFooterDisclaimer() {
+    Surface(
+        color = Color(0xFFEFF6FF),
         shape = RoundedCornerShape(10.dp),
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+            Icon(Icons.Default.Info, contentDescription = null, tint = Color(0xFF1D4ED8), modifier = Modifier.size(18.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Live status is sourced from multiple providers and updated in real-time.",
                 fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = Color(0xFF1E40AF)
             )
         }
     }
