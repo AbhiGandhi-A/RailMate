@@ -97,22 +97,28 @@ fun StationBoardScreen(
                     SourceMetadataHeader(
                         source = res.source ?: "GATEWAY",
                         isCached = res.isCached,
-                        freshness = res.freshness,
-                        lastUpdated = res.lastUpdated
+                        freshness = res.freshness ?: "LIVE",
+                        lastUpdated = res.lastUpdated ?: ""
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
                     val board = res.data
+                    val stName = board.stationName ?: board.stationCode ?: stationCode
                     Text(
-                        text = "Live Trains at ${board.stationName} (Next ${board.timeWindowMinutes} mins)",
+                        text = "Live Trains at $stName (Next ${board.timeWindowMinutes} mins)",
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(board.trains) { train ->
-                            StationBoardTrainRow(train)
+                    val tList = board.trains ?: emptyList()
+                    if (tList.isEmpty()) {
+                        EmptyStateView("No Station Board Data", "No live trains currently listed for $stationCode.")
+                    } else {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(tList) { train ->
+                                StationBoardTrainRow(train)
+                            }
                         }
                     }
                 }
@@ -123,6 +129,14 @@ fun StationBoardScreen(
 
 @Composable
 fun StationBoardTrainRow(train: StationBoardTrain) {
+    val number = train.trainNumber ?: ""
+    val name = train.trainName ?: "Express"
+    val origin = train.originCode ?: ""
+    val dest = train.destinationCode ?: ""
+    val schTime = train.scheduledTime ?: "--:--"
+    val expTime = train.expectedTime ?: schTime
+    val statusText = train.status ?: "On Time"
+
     Card(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(10.dp),
@@ -136,10 +150,10 @@ fun StationBoardTrainRow(train: StationBoardTrain) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column {
-                Text(text = "${train.trainNumber} - ${train.trainName}", fontWeight = FontWeight.Bold)
-                Text(text = "From: ${train.originCode} -> To: ${train.destinationCode}", fontSize = 12.sp)
+                Text(text = "$number - $name", fontWeight = FontWeight.Bold)
+                Text(text = "From: $origin -> To: $dest", fontSize = 12.sp)
                 Text(
-                    text = "Sch: ${train.scheduledTime} | Exp: ${train.expectedTime}",
+                    text = "Sch: $schTime | Exp: $expTime",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -151,7 +165,7 @@ fun StationBoardTrainRow(train: StationBoardTrain) {
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = train.status,
+                    text = statusText,
                     fontSize = 12.sp,
                     color = if (train.delayMinutes > 0) Color(0xFFDC2626) else Color(0xFF16A34A)
                 )

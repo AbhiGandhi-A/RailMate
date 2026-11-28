@@ -99,8 +99,8 @@ fun LiveStatusScreen(
                     SourceMetadataHeader(
                         source = res.source ?: "GATEWAY",
                         isCached = res.isCached,
-                        freshness = res.freshness,
-                        lastUpdated = res.lastUpdated
+                        freshness = res.freshness ?: "LIVE",
+                        lastUpdated = res.lastUpdated ?: ""
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -113,9 +113,18 @@ fun LiveStatusScreen(
                         fontSize = 16.sp
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(liveData.stations) { st ->
-                            StationTimelineRow(st, isCurrent = st.stationCode == liveData.currentStationCode)
+                    val stationList = liveData.stations ?: emptyList()
+                    if (stationList.isEmpty()) {
+                        Text(
+                            text = "Route schedule details unavailable.",
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(stationList) { st ->
+                                StationTimelineRow(st, isCurrent = st.stationCode == liveData.currentStationCode)
+                            }
                         }
                     }
                 }
@@ -126,6 +135,12 @@ fun LiveStatusScreen(
 
 @Composable
 fun LiveStatusHeaderCard(live: LiveTrainStatus) {
+    val number = live.trainNumber ?: ""
+    val name = live.trainName ?: "Train $number"
+    val msg = live.statusMessage ?: "Running status updated"
+    val stCode = live.currentStationCode ?: ""
+    val stName = live.currentStationName ?: stCode
+
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
         shape = RoundedCornerShape(12.dp),
@@ -133,30 +148,37 @@ fun LiveStatusHeaderCard(live: LiveTrainStatus) {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "${live.trainNumber} - ${live.trainName}",
+                text = "$number - $name",
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = live.statusMessage,
+                text = msg,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
                 color = if (live.delayMinutes > 0) Color(0xFFDC2626) else Color(0xFF16A34A)
             )
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = "Current Station: ${live.currentStationName} (${live.currentStationCode})",
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
+            if (stName.isNotBlank() || stCode.isNotBlank()) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Current Station: $stName ($stCode)",
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
         }
     }
 }
 
 @Composable
 fun StationTimelineRow(st: StationScheduleStatus, isCurrent: Boolean) {
+    val code = st.stationCode ?: ""
+    val name = st.stationName ?: code
+    val schArr = st.scheduledArrival ?: "--:--"
+    val actArr = st.actualArrival ?: schArr
+
     Card(
         colors = CardDefaults.cardColors(
             containerColor = if (isCurrent) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant
@@ -177,9 +199,9 @@ fun StationTimelineRow(st: StationScheduleStatus, isCurrent: Boolean) {
                     Spacer(modifier = Modifier.width(6.dp))
                 }
                 Column {
-                    Text(text = "${st.stationName} (${st.stationCode})", fontWeight = FontWeight.Bold)
+                    Text(text = "$name ($code)", fontWeight = FontWeight.Bold)
                     Text(
-                        text = "Sch: ${st.scheduledArrival} | Act: ${st.actualArrival ?: st.scheduledArrival}",
+                        text = "Sch: $schArr | Act: $actArr",
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

@@ -3,18 +3,18 @@ package com.abhi.railmate.data.model
 data class NormalizedResponse<T>(
     val success: Boolean,
     val data: T?,
-    val source: String,
-    val fetchedAt: String,
-    val lastUpdated: String,
+    val source: String?,
+    val fetchedAt: String?,
+    val lastUpdated: String?,
     val isCached: Boolean,
-    val freshness: String,
+    val freshness: String?,
     val errorCode: String? = null,
     val errorMessage: String? = null
 )
 
 data class Station(
-    val code: String,
-    val name: String,
+    val code: String? = null,
+    val name: String? = null,
     val state: String? = null,
     val zone: String? = null,
     val latitude: Double? = null,
@@ -22,12 +22,12 @@ data class Station(
 )
 
 data class Train(
-    val trainNumber: String,
-    val trainName: String,
-    val sourceStationCode: String,
-    val sourceStationName: String,
-    val destinationStationCode: String,
-    val destinationStationName: String,
+    val trainNumber: String? = null,
+    val trainName: String? = null,
+    val sourceStationCode: String? = null,
+    val sourceStationName: String? = null,
+    val destinationStationCode: String? = null,
+    val destinationStationName: String? = null,
     val departureTime: String? = null,
     val arrivalTime: String? = null,
     val travelTime: String? = null,
@@ -36,10 +36,10 @@ data class Train(
 )
 
 data class StationScheduleStatus(
-    val stationCode: String,
-    val stationName: String,
-    val scheduledArrival: String,
-    val scheduledDeparture: String,
+    val stationCode: String? = null,
+    val stationName: String? = null,
+    val scheduledArrival: String? = null,
+    val scheduledDeparture: String? = null,
     val actualArrival: String? = null,
     val actualDeparture: String? = null,
     val delayArrivalMinutes: Int = 0,
@@ -49,88 +49,88 @@ data class StationScheduleStatus(
 )
 
 data class LiveTrainStatus(
-    val trainNumber: String,
-    val trainName: String,
-    val currentStationCode: String,
-    val currentStationName: String,
+    val trainNumber: String? = null,
+    val trainName: String? = null,
+    val currentStationCode: String? = null,
+    val currentStationName: String? = null,
     val nextStationCode: String? = null,
     val nextStationName: String? = null,
     val delayMinutes: Int = 0,
     val isRunning: Boolean = true,
-    val lastUpdated: String,
-    val statusMessage: String,
-    val stations: List<StationScheduleStatus> = emptyList()
+    val lastUpdated: String? = null,
+    val statusMessage: String? = null,
+    val stations: List<StationScheduleStatus>? = emptyList()
 )
 
 data class PnrPassenger(
-    val passengerNumber: Int,
-    val bookingStatus: String,
-    val currentStatus: String,
+    val passengerNumber: Int = 1,
+    val bookingStatus: String? = null,
+    val currentStatus: String? = null,
     val coach: String? = null,
     val berth: Int? = null,
     val berthType: String? = null
 )
 
 data class PnrStatus(
-    val pnrNumber: String,
-    val trainNumber: String,
-    val trainName: String,
-    val dateOfJourney: String,
-    val fromStationCode: String,
-    val fromStationName: String,
-    val toStationCode: String,
-    val toStationName: String,
-    val boardingStationCode: String,
-    val boardingStationName: String,
-    val bookingClass: String,
-    val chartPrepared: Boolean,
-    val passengers: List<PnrPassenger> = emptyList()
+    val pnrNumber: String? = null,
+    val trainNumber: String? = null,
+    val trainName: String? = null,
+    val dateOfJourney: String? = null,
+    val fromStationCode: String? = null,
+    val fromStationName: String? = null,
+    val toStationCode: String? = null,
+    val toStationName: String? = null,
+    val boardingStationCode: String? = null,
+    val boardingStationName: String? = null,
+    val bookingClass: String? = null,
+    val chartPrepared: Boolean = false,
+    val passengers: List<PnrPassenger>? = emptyList()
 )
 
 data class StationBoardTrain(
-    val trainNumber: String,
-    val trainName: String,
-    val originCode: String,
-    val destinationCode: String,
-    val scheduledTime: String,
-    val expectedTime: String,
+    val trainNumber: String? = null,
+    val trainName: String? = null,
+    val originCode: String? = null,
+    val destinationCode: String? = null,
+    val scheduledTime: String? = null,
+    val expectedTime: String? = null,
     val delayMinutes: Int = 0,
     val platform: String? = null,
-    val status: String
+    val status: String? = null
 )
 
 data class StationBoard(
-    val stationCode: String,
-    val stationName: String,
-    val timeWindowMinutes: Int,
-    val trains: List<StationBoardTrain> = emptyList()
+    val stationCode: String? = null,
+    val stationName: String? = null,
+    val timeWindowMinutes: Int = 120,
+    val trains: List<StationBoardTrain>? = emptyList()
 )
 
 data class CoachInfo(
-    val position: Int,
-    val code: String,
-    val name: String
+    val position: Int = 1,
+    val code: String? = null,
+    val name: String? = null
 )
 
 data class CoachComposition(
-    val trainNumber: String,
-    val trainName: String,
-    val coaches: List<CoachInfo> = emptyList()
+    val trainNumber: String? = null,
+    val trainName: String? = null,
+    val coaches: List<CoachInfo>? = emptyList()
 )
 
 data class RouteStation(
-    val stationCode: String,
-    val stationName: String,
-    val day: Int,
-    val arrivalTime: String,
-    val departureTime: String,
-    val distanceKm: Double,
+    val stationCode: String? = null,
+    val stationName: String? = null,
+    val day: Int = 1,
+    val arrivalTime: String? = null,
+    val departureTime: String? = null,
+    val distanceKm: Double = 0.0,
     val platform: String? = null
 )
 
 data class TrainSchedule(
-    val trainNumber: String,
-    val trainName: String,
-    val runsOn: List<String> = emptyList(),
-    val route: List<RouteStation> = emptyList()
+    val trainNumber: String? = null,
+    val trainName: String? = null,
+    val runsOn: List<String>? = emptyList(),
+    val route: List<RouteStation>? = emptyList()
 )

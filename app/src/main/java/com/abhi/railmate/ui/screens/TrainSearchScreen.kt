@@ -121,8 +121,8 @@ fun TrainSearchScreen(
                     SourceMetadataHeader(
                         source = res.source ?: "GATEWAY",
                         isCached = res.isCached,
-                        freshness = res.freshness,
-                        lastUpdated = res.lastUpdated
+                        freshness = res.freshness ?: "LIVE",
+                        lastUpdated = res.lastUpdated ?: ""
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -144,6 +144,11 @@ fun TrainSearchScreen(
 
 @Composable
 fun TrainCard(train: Train) {
+    val number = train.trainNumber ?: ""
+    val name = train.trainName ?: "Express"
+    val src = train.sourceStationName ?: train.sourceStationCode ?: ""
+    val dest = train.destinationStationName ?: train.destinationStationCode ?: ""
+
     Card(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(12.dp),
@@ -154,7 +159,7 @@ fun TrainCard(train: Train) {
                 Icon(Icons.Default.Train, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "${train.trainNumber} - ${train.trainName}",
+                    text = "$number - $name",
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
@@ -166,11 +171,11 @@ fun TrainCard(train: Train) {
             ) {
                 Column {
                     Text(text = "Dep: ${train.departureTime ?: "N/A"}", fontWeight = FontWeight.Bold)
-                    Text(text = train.sourceStationName, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = src, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(text = "Arr: ${train.arrivalTime ?: "N/A"}", fontWeight = FontWeight.Bold)
-                    Text(text = train.destinationStationName, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = dest, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             if (!train.classes.isNullOrEmpty()) {

@@ -99,8 +99,8 @@ fun PnrStatusScreen(
                     SourceMetadataHeader(
                         source = res.source ?: "GATEWAY",
                         isCached = res.isCached,
-                        freshness = res.freshness,
-                        lastUpdated = res.lastUpdated
+                        freshness = res.freshness ?: "LIVE",
+                        lastUpdated = res.lastUpdated ?: ""
                     )
                     Spacer(modifier = Modifier.height(8.dp))
 
@@ -113,8 +113,9 @@ fun PnrStatusScreen(
                         fontSize = 16.sp
                     )
                     Spacer(modifier = Modifier.height(6.dp))
+                    val pList = pnr.passengers ?: emptyList()
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(pnr.passengers) { pass ->
+                        items(pList) { pass ->
                             PassengerCard(pass)
                         }
                     }
@@ -126,6 +127,13 @@ fun PnrStatusScreen(
 
 @Composable
 fun PnrSummaryCard(pnr: PnrStatus) {
+    val pnrNum = pnr.pnrNumber ?: ""
+    val trainNo = pnr.trainNumber ?: ""
+    val trainName = pnr.trainName ?: "Express"
+    val date = pnr.dateOfJourney ?: ""
+    val from = pnr.fromStationName ?: pnr.fromStationCode ?: ""
+    val to = pnr.toStationName ?: pnr.toStationCode ?: ""
+
     Card(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         shape = RoundedCornerShape(12.dp),
@@ -136,15 +144,15 @@ fun PnrSummaryCard(pnr: PnrStatus) {
                 Icon(Icons.Default.ConfirmationNumber, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "PNR: ${pnr.pnrNumber}",
+                    text = "PNR: $pnrNum",
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 )
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Train: ${pnr.trainNumber} - ${pnr.trainName}")
-            Text(text = "Date of Journey: ${pnr.dateOfJourney}")
-            Text(text = "From: ${pnr.fromStationName} -> To: ${pnr.toStationName}")
+            Text(text = "Train: $trainNo - $trainName")
+            Text(text = "Date of Journey: $date")
+            Text(text = "From: $from -> To: $to")
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Chart Status: ${if (pnr.chartPrepared) "CHART PREPARED" else "CHART NOT PREPARED"}",
@@ -157,6 +165,7 @@ fun PnrSummaryCard(pnr: PnrStatus) {
 
 @Composable
 fun PassengerCard(pass: PnrPassenger) {
+    val status = pass.currentStatus ?: pass.bookingStatus ?: "N/A"
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         shape = RoundedCornerShape(10.dp),
@@ -171,13 +180,13 @@ fun PassengerCard(pass: PnrPassenger) {
         ) {
             Column {
                 Text(text = "Passenger ${pass.passengerNumber}", fontWeight = FontWeight.Bold)
-                Text(text = "Booking: ${pass.bookingStatus}", fontSize = 12.sp)
+                Text(text = "Booking: ${pass.bookingStatus ?: "N/A"}", fontSize = 12.sp)
             }
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = pass.currentStatus,
+                    text = status,
                     fontWeight = FontWeight.Bold,
-                    color = if (pass.currentStatus.contains("CNF")) Color(0xFF16A34A) else Color(0xFFDC2626)
+                    color = if (status.contains("CNF")) Color(0xFF16A34A) else Color(0xFFDC2626)
                 )
                 if (pass.coach != null && pass.berth != null) {
                     Text(

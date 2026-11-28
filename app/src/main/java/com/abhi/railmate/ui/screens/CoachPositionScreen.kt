@@ -96,14 +96,16 @@ fun CoachPositionScreen(
                 SourceMetadataHeader(
                     source = res.source ?: "GATEWAY",
                     isCached = res.isCached,
-                    freshness = res.freshness,
-                    lastUpdated = res.lastUpdated
+                    freshness = res.freshness ?: "LIVE",
+                    lastUpdated = res.lastUpdated ?: ""
                 )
                 Spacer(modifier = Modifier.height(12.dp))
 
                 val comp = res.data
+                val number = comp.trainNumber ?: trainNum
+                val name = comp.trainName ?: "Express"
                 Text(
-                    text = "${comp.trainNumber} - ${comp.trainName}",
+                    text = "$number - $name",
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp
                 )
@@ -112,12 +114,17 @@ fun CoachPositionScreen(
                 Text(text = "Coach Order (Engine to Guard):", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 Spacer(modifier = Modifier.height(8.dp))
 
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    items(comp.coaches) { coach ->
-                        CoachBox(coach)
+                val cList = comp.coaches ?: emptyList()
+                if (cList.isEmpty()) {
+                    EmptyStateView("No Coach Data", "Coach position layout not available for $trainNum.")
+                } else {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        items(cList) { coach ->
+                            CoachBox(coach)
+                        }
                     }
                 }
             }
@@ -129,7 +136,9 @@ fun CoachPositionScreen(
 
 @Composable
 fun CoachBox(coach: CoachInfo) {
-    val boxColor = when (coach.code) {
+    val code = coach.code ?: "GEN"
+    val name = coach.name ?: code
+    val boxColor = when (code) {
         "ENG" -> Color(0xFFDC2626)
         "H1", "A1", "A2" -> Color(0xFF1D4ED8)
         "B1", "B2", "B3" -> Color(0xFF0284C7)
@@ -153,14 +162,14 @@ fun CoachBox(coach: CoachInfo) {
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = coach.code,
+                text = code,
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp,
                 color = Color.White
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = coach.name,
+                text = name,
                 fontSize = 10.sp,
                 color = Color.White.copy(alpha = 0.9f)
             )
