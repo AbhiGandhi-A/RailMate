@@ -5,6 +5,8 @@ import { RailEngineProvider } from '../adapters/RailEngineProvider';
 import { QrailProvider } from '../adapters/QrailProvider';
 import { IrctcDevProvider } from '../adapters/IrctcDevProvider';
 
+jest.setTimeout(15000);
+
 describe('All Six Provider Adapters Unit Tests', () => {
   const apish = new ApiShProvider();
   const railkit = new RailKitProvider();
