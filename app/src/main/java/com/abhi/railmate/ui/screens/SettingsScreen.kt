@@ -12,10 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.abhi.railmate.BuildConfig
 
 @Composable
 fun SettingsScreen() {
-    var gatewayUrl by remember { mutableStateOf("http://10.0.2.2:3000/api/v1/railway/") }
+    var gatewayUrl by remember { mutableStateOf(BuildConfig.BASE_URL) }
     var isDarkTheme by remember { mutableStateOf(false) }
 
     Column(
@@ -50,7 +51,7 @@ fun SettingsScreen() {
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Development Emulator: http://10.0.2.2:3000/api/v1/railway/",
+                    text = "Live Render Service: https://railmate-ey5m.onrender.com/api/v1/railway/",
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

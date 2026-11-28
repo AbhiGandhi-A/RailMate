@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.abhi.railmate.BuildConfig
 
 data class ProviderCardItem(
     val name: String,
@@ -59,7 +60,7 @@ fun GatewayMonitorScreen() {
 
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "6 Provider Smart Gateway, Redis Smart Cache, Fallback & Quota Protection Engine",
+            text = "6 Provider Smart Gateway, Upstash Redis Smart Cache, Fallback Engine",
             fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -70,8 +71,8 @@ fun GatewayMonitorScreen() {
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
-                Text(text = "Gateway Endpoint: http://10.0.2.2:3000/api/v1/railway/", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Text(text = "Admin Web Dashboard: http://localhost:3000/admin", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+                Text(text = "Gateway Endpoint: ${BuildConfig.BASE_URL}", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(text = "Admin Web Dashboard: https://railmate-admin.vercel.app", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
             }
         }
 

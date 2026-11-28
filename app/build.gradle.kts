@@ -17,15 +17,15 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:3000/api/v1/railway/\"")
+        buildConfigField("String", "BASE_URL", "\"https://railmate-ey5m.onrender.com/api/v1/railway/\"")
     }
 
     buildTypes {
         debug {
-            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:3000/api/v1/railway/\"")
+            buildConfigField("String", "BASE_URL", "\"https://railmate-ey5m.onrender.com/api/v1/railway/\"")
         }
         release {
-            buildConfigField("String", "BASE_URL", "\"https://api.railmate.in/api/v1/railway/\"")
+            buildConfigField("String", "BASE_URL", "\"https://railmate-ey5m.onrender.com/api/v1/railway/\"")
             optimization {
                 enable = false
             }
