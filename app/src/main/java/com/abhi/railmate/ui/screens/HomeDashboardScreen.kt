@@ -365,14 +365,15 @@ fun HomeHeaderWithBackground() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(220.dp)
-            .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
+            .height(200.dp)
+            .clip(RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
     ) {
-        // Image Drawable Background
+        // Image Drawable Background cropped to train and sunset sky
         Image(
             painter = painterResource(id = R.drawable.home_bg),
-            contentDescription = "Vande Bharat Sunrise Header",
+            contentDescription = "Vande Bharat Header",
             contentScale = ContentScale.Crop,
+            alignment = Alignment.TopCenter,
             modifier = Modifier.fillMaxSize()
         )
 
