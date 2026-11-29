@@ -1,6 +1,6 @@
 package com.abhi.railmate.ui.screens
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,15 +14,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.abhi.railmate.R
 
 @Composable
 fun HomeDashboardScreen(
@@ -38,9 +39,9 @@ fun HomeDashboardScreen(
             verticalArrangement = Arrangement.spacedBy(18.dp),
             modifier = Modifier.fillMaxSize()
         ) {
-            // 1. Vande Bharat Train Background Header with Greeting Text Overlaid
+            // 1. Vande Bharat Sunrise Image Background Header with Greeting Text Overlaid
             item {
-                VandeBharatHeaderContainer()
+                HomeHeaderWithBackground()
             }
 
             // 2. Search Trains Gradient Card matching Reference Image
@@ -358,96 +359,28 @@ fun HomeDashboardScreen(
     }
 }
 
-// Custom Vande Bharat Sunset Train Background Header Box
+// Vande Bharat Background Header with Greeting Text
 @Composable
-fun VandeBharatHeaderContainer() {
+fun HomeHeaderWithBackground() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(180.dp)
+            .height(220.dp)
+            .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
     ) {
-        // Sky, Sunset, Railway Tracks & Purple Waves Canvas
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
+        // Image Drawable Background
+        Image(
+            painter = painterResource(id = R.drawable.home_bg),
+            contentDescription = "Vande Bharat Sunrise Header",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
 
-            // Sky & Purple Gradient
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF7C3AED), // Vivid Purple top
-                        Color(0xFFA78BFA), // Lavender
-                        Color(0xFFFED7AA), // Sunset Glow
-                        Color(0xFFF8FAFC)  // Bottom
-                    )
-                )
-            )
-
-            // Sunset Sun Glow
-            drawCircle(
-                color = Color(0xFFFFFBEB),
-                radius = 32.dp.toPx(),
-                center = Offset(w * 0.42f, h * 0.42f)
-            )
-
-            // Perspective Railway Tracks
-            val trackPath = Path().apply {
-                moveTo(w * 0.45f, h * 0.45f)
-                lineTo(w * 0.95f, h * 0.72f)
-                lineTo(w, h * 0.76f)
-                lineTo(w, h)
-                lineTo(w * 0.35f, h)
-                close()
-            }
-            drawPath(trackPath, color = Color(0xFF78350F).copy(alpha = 0.25f))
-
-            val railLine1 = Path().apply {
-                moveTo(w * 0.45f, h * 0.45f)
-                lineTo(w, h * 0.78f)
-            }
-            drawPath(railLine1, color = Color(0xFFB45309), style = Stroke(width = 3.dp.toPx()))
-
-            val railLine2 = Path().apply {
-                moveTo(w * 0.47f, h * 0.45f)
-                lineTo(w, h * 0.86f)
-            }
-            drawPath(railLine2, color = Color(0xFFB45309), style = Stroke(width = 3.dp.toPx()))
-
-            // Vande Bharat Train Engine Vector
-            val trainBody = Path().apply {
-                moveTo(w * 0.72f, h * 0.32f)
-                cubicTo(w * 0.85f, h * 0.32f, w * 0.96f, h * 0.42f, w, h * 0.50f)
-                lineTo(w, h * 0.65f)
-                lineTo(w * 0.58f, h * 0.58f)
-                close()
-            }
-            drawPath(trainBody, color = Color.White)
-
-            val trainNoseBlue = Path().apply {
-                moveTo(w * 0.82f, h * 0.38f)
-                lineTo(w, h * 0.48f)
-                lineTo(w, h * 0.58f)
-                lineTo(w * 0.78f, h * 0.52f)
-                close()
-            }
-            drawPath(trainNoseBlue, color = Color(0xFF1D4ED8))
-
-            // Soft Translucent Purple Wave Banner at Bottom of Header
-            val wavePath = Path().apply {
-                moveTo(0f, h * 0.45f)
-                cubicTo(w * 0.25f, h * 0.15f, w * 0.60f, h * 0.85f, w, h * 0.50f)
-                lineTo(w, h)
-                lineTo(0f, h)
-                close()
-            }
-            drawPath(wavePath, color = Color(0xFFF8FAFC).copy(alpha = 0.92f))
-        }
-
-        // Overlaid Greeting Text Box
+        // Overlay Box for Greeting Text
         Column(
             modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(horizontal = 20.dp)
+                .align(Alignment.TopStart)
+                .padding(horizontal = 20.dp, vertical = 24.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
